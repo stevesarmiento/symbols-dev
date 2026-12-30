@@ -36,6 +36,7 @@ export function FavoritesSidebar() {
     if (!bookmark) return key.replace("Icon", "");
     const { symbol, composition } = bookmark;
     const parts = [displayName(symbol)];
+    if (composition.inside) parts.push(`inside ${composition.inside}`);
     if (composition.contains) parts.push(`contains ${composition.contains}`);
     if (composition.badge) parts.push(composition.badge === true ? "badge" : `badge ${composition.badge}`);
     if (composition.slash) parts.push("slash");

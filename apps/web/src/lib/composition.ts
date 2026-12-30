@@ -10,6 +10,11 @@ export interface Composition {
   badgePosition?: BadgePosition;
   slash?: boolean;
   contains?: SymbolName;
+  /**
+   * A container the symbol is placed inside of. The drawing is then the container with the
+   * symbol as its contents, and the badge and slash go on the container. See `resolveDrawing`.
+   */
+  inside?: SymbolName;
 }
 
 /** Symbols with a usage notice are shown as drawn: they take no composition and join none. */
@@ -18,7 +23,19 @@ export function isComposable(symbol: SymbolMetadata | undefined): symbol is Symb
 }
 
 export function isComposed(composition: Composition) {
-  return !!(composition.badge || composition.slash || composition.contains);
+  return !!(composition.badge || composition.slash || composition.contains || composition.inside);
+}
+
+/**
+ * What is actually drawn. A symbol placed inside a container is the container holding that
+ * symbol: `heart` with `inside: "circle"` draws `circle` with `contains: "heart"`. The page, the
+ * URL and the bookmark stay the symbol's own, so the container can be changed or taken away.
+ */
+export function resolveDrawing(symbol: SymbolMetadata, composition: Composition) {
+  const container = composition.inside ? getSymbol(composition.inside) : undefined;
+  if (!container) return { base: symbol, composition };
+  const { inside: _inside, ...rest } = composition;
+  return { base: container, composition: { ...rest, contains: symbol.name } satisfies Composition };
 }
 
 /** Drops whatever the symbol cannot take, so what is left always renders and type-checks. */
@@ -34,6 +51,11 @@ export function sanitizeComposition(symbol: SymbolMetadata, composition: Composi
   if (symbol.container && composition.contains && isComposable(getSymbol(composition.contains))) {
     clean.contains = composition.contains;
   }
+  // A container holds one plain symbol, so a container is not itself placed inside another.
+  if (!symbol.container && composition.inside) {
+    const container = getSymbol(composition.inside);
+    if (container?.container && isComposable(container)) clean.inside = composition.inside;
+  }
   return clean;
 }
 
@@ -48,11 +70,13 @@ export function compositionFromParams(symbol: SymbolMetadata, params: Params): C
     badgePosition: (params.get("at") ?? undefined) as BadgePosition | undefined,
     slash: params.get("slash") === "1",
     contains: (params.get("contains") ?? undefined) as SymbolName | undefined,
+    inside: (params.get("inside") ?? undefined) as SymbolName | undefined,
   });
 }
 
 export function compositionToQuery(composition: Composition) {
   const params = new URLSearchParams();
+  if (composition.inside) params.set("inside", composition.inside);
   if (composition.badge) params.set("badge", composition.badge === true ? "dot" : composition.badge);
   if (composition.badge && composition.badgePosition) params.set("at", composition.badgePosition);
   if (composition.slash) params.set("slash", "1");
@@ -77,7 +101,8 @@ export function parseBookmark(key: string) {
 }
 
 /** How to write the composition with the package: the import, and the element. */
-export function compositionUsage(symbol: SymbolMetadata, composition: Composition) {
+export function compositionUsage(page: SymbolMetadata, pageComposition: Composition) {
+  const { base: symbol, composition } = resolveDrawing(page, pageComposition);
   const badge = typeof composition.badge === "string" ? getSymbol(composition.badge) : undefined;
   const contents = composition.contains ? getSymbol(composition.contains) : undefined;
   const imports = Array.from(new Set([symbol, badge, contents].filter(Boolean).map((entry) => entry!.component)));

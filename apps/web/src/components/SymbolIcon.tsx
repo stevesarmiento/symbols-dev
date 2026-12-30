@@ -14,11 +14,12 @@ interface SymbolIconProps extends Omit<ComponentProps<"svg">, "name" | "ref"> {
 export function SymbolIcon({ name, composition, ...props }: SymbolIconProps) {
   const composed = {
     ...props,
-    name,
+    // Placed inside a container, the container is what is drawn and the symbol is its contents.
+    name: composition?.inside ?? name,
     badge: composition?.badge,
     badgePosition: composition?.badge ? composition.badgePosition : undefined,
     slash: composition?.slash || undefined,
-    contains: composition?.contains,
+    contains: composition?.inside ? name : composition?.contains,
   };
   // The checks the types would make were made on the data: see sanitizeComposition.
   return <Icon {...(composed as DynamicIconProps)} />;

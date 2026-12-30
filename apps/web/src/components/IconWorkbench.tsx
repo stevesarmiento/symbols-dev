@@ -65,6 +65,7 @@ export function IconWorkbench({ symbol, componentCode, initialQuery }: IconWorkb
       const svg = node.querySelector("svg");
       // Until the artwork for a new badge arrives there is only a placeholder to read.
       if (!svg?.querySelector("mask")) return;
+      // Named after the page's symbol, like the file it is shown in, whatever was composed onto it.
       const code = composedComponentCode(symbol.component, svg, [
         "The same icon with symbols-react:",
         `  ${usage.importLine}`,

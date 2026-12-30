@@ -7,7 +7,7 @@ import { SymbolIcon } from "@/components/SymbolIcon";
 import { SymbolPicker } from "@/components/SymbolPicker";
 import { Switch } from "@/components/ui/switch";
 import { BADGE_POSITIONS, isComposed, type Composition } from "@/lib/composition";
-import { getSymbol, type SymbolMetadata, type SymbolName } from "@/lib/symbols";
+import { BROWSABLE, getSymbol, type SymbolMetadata, type SymbolName } from "@/lib/symbols";
 import { cn } from "@/lib/utils";
 
 const BADGE_SUGGESTIONS: readonly SymbolName[] = [
@@ -20,9 +20,16 @@ const CONTENT_SUGGESTIONS: readonly SymbolName[] = [
   "arrow.up", "arrow.right", "play.fill", "pause.fill", "lock.fill", "bell.fill", "house.fill", "magnifyingglass",
 ];
 
-// Outlines to offer a symbol a place inside of, most familiar first.
-const CONTAINER_NAMES: readonly SymbolName[] = ["circle", "square", "app", "shield", "seal", "hexagon", "bubble"];
-const CONTAINERS = CONTAINER_NAMES.map(getSymbol).filter((symbol): symbol is SymbolMetadata => !!symbol?.container);
+// Containers to place a symbol inside of with one click, most familiar first. The rest are in the picker.
+const QUICK_CONTAINER_NAMES: readonly SymbolName[] = ["circle", "square", "app", "shield", "seal"];
+const QUICK_CONTAINERS = QUICK_CONTAINER_NAMES.map(getSymbol).filter(
+  (symbol): symbol is SymbolMetadata => !!symbol?.container,
+);
+// Every container, the quick ones first, then by name with each outline ahead of its filled twin.
+const ALL_CONTAINERS: readonly SymbolMetadata[] = [
+  ...QUICK_CONTAINERS,
+  ...BROWSABLE.filter((symbol) => symbol.container && !symbol.notice && !QUICK_CONTAINERS.includes(symbol)),
+];
 
 const POSITION_DOT: Record<(typeof BADGE_POSITIONS)[number], string> = {
   "top-left": "left-0.5 top-0.5",
@@ -30,6 +37,10 @@ const POSITION_DOT: Record<(typeof BADGE_POSITIONS)[number], string> = {
   "bottom-left": "bottom-0.5 left-0.5",
   "bottom-right": "bottom-0.5 right-0.5",
 };
+
+function isQuickContainer(name: SymbolName) {
+  return QUICK_CONTAINER_NAMES.includes(name);
+}
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -124,19 +135,41 @@ export function ComposePanel({ symbol, composition, onChange }: ComposePanelProp
             </Row>
           ) : (
             <Row label="Place inside">
+              {/* The symbol stays this page's: its container is chosen here, switched or taken away again. */}
               <div className="flex gap-0.5">
-                {CONTAINERS.map((container) => (
-                  <Link
-                    key={container.name}
-                    href={`/icon/${container.component}?contains=${encodeURIComponent(symbol.name)}`}
-                    title={`${symbol.name} inside ${container.name}`}
-                    aria-label={`${symbol.name} inside ${container.name}`}
-                    className="flex size-6 items-center justify-center rounded-md transition-colors hover:bg-white/10"
-                  >
-                    <SymbolIcon name={container.name} className="size-4 fill-white/60" />
-                  </Link>
-                ))}
+                {QUICK_CONTAINERS.map((container) => {
+                  const selected = composition.inside === container.name;
+                  return (
+                    <button
+                      key={container.name}
+                      type="button"
+                      aria-pressed={selected}
+                      title={selected ? `Take ${symbol.name} out of ${container.name}` : `${symbol.name} inside ${container.name}`}
+                      aria-label={`${symbol.name} inside ${container.name}`}
+                      onClick={() => onChange({ ...composition, inside: selected ? undefined : container.name })}
+                      className={cn(
+                        "flex size-6 items-center justify-center rounded-md transition-colors hover:bg-white/10",
+                        selected && "bg-white/10",
+                      )}
+                    >
+                      <SymbolIcon
+                        name={container.name}
+                        className={cn("size-4", selected ? "fill-white" : "fill-white/60")}
+                      />
+                    </button>
+                  );
+                })}
               </div>
+              <SymbolPicker
+                label="More containers"
+                value={composition.inside}
+                // A quick container already shows as pressed beside it.
+                valueShownElsewhere={!!composition.inside && isQuickContainer(composition.inside)}
+                onChange={(inside) => onChange({ ...composition, inside: inside === true ? undefined : inside })}
+                suggestions={QUICK_CONTAINER_NAMES}
+                options={ALL_CONTAINERS}
+                compact
+              />
             </Row>
           )}
 
