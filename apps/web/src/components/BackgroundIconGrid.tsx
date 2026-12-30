@@ -6,14 +6,19 @@ import { SymbolIcon } from "@/components/SymbolIcon";
 import { BROWSABLE } from "@/lib/symbols";
 
 // The grid repeats a small random set, so a page view loads a few dozen icons, not thousands.
-const POOL_SIZE = 48;
+// Icons load in groups of neighbouring names, so the set is a few runs of neighbours.
+const RUNS = 6;
+const RUN_LENGTH = 8;
 
 const BackgroundIconGrid = () => {
   const [gridDimensions, setGridDimensions] = useState({ rows: 0, cols: 0 });
   
   // A different handful of icons on every visit.
   const pool = useMemo(() => {
-    return Array.from({ length: POOL_SIZE }, () => BROWSABLE[Math.floor(Math.random() * BROWSABLE.length)]);
+    return Array.from({ length: RUNS }, () => {
+      const start = Math.floor(Math.random() * (BROWSABLE.length - RUN_LENGTH));
+      return BROWSABLE.slice(start, start + RUN_LENGTH);
+    }).flat();
   }, []);
 
   // Calculate grid dimensions based on viewport
