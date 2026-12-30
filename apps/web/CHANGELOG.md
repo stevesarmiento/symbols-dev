@@ -1,5 +1,12 @@
 # web
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [[`1ccc688`](https://github.com/stevesarmiento/symbols-dev/commit/1ccc6884f0eea633081b7ef39e5a16ab5f343d72)]:
+  - symbols-react@1.4.0
+
 ## 0.1.1
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # symbols-react
 
+## 1.4.0
+
+### Minor Changes
+
+- [#5](https://github.com/stevesarmiento/symbols-dev/pull/5) [`1ccc688`](https://github.com/stevesarmiento/symbols-dev/commit/1ccc6884f0eea633081b7ef39e5a16ab5f343d72) Thanks [@stevesarmiento](https://github.com/stevesarmiento)! - Add 3,144 new icons, and export 314 icon components that already shipped in `src/icons` but were missing from the package entrypoint and typings.
+
 ## 1.3.0
 
 ### Minor Changes
