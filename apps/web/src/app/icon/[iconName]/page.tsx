@@ -121,8 +121,10 @@ function buildReactComponentSnippet(iconName: string, svgElement: React.ReactEle
   const viewBox =
     typeof props.viewBox === "string" && props.viewBox ? props.viewBox : "0 0 24 24";
 
-  const defaultWidth = toNumberLike(props.width) ?? 24;
-  const defaultHeight = toNumberLike(props.height) ?? 24;
+  // Icons size themselves in em by default, so take pixel defaults from the viewBox.
+  const [, , viewBoxWidth, viewBoxHeight] = viewBox.split(/\s+/).map(Number);
+  const defaultWidth = toNumberLike(props.width) ?? (viewBoxWidth || 24);
+  const defaultHeight = toNumberLike(props.height) ?? (viewBoxHeight || 24);
   const stroke = typeof props.stroke === "string" ? props.stroke : "none";
   const strokeWidth = props.strokeWidth ?? 2;
   const strokeLinecap =

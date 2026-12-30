@@ -1,6 +1,4 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
-  transpilePackages: ["symbols-react"],
-};
+const nextConfig = {};
 
 export default nextConfig;
