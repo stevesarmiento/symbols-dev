@@ -183,4 +183,4 @@ Contributions are welcome. See the [issues](https://github.com/stevesarmiento/sy
 
 ## License
 
-This project is licensed under the ISC License. See the [LICENSE](LICENSE) file.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file.
