@@ -19,7 +19,9 @@ import { IconFolderBadgePlus } from "symbols-react/icons/folder.badge.plus";
 import { Icon0Circle as LocalizedIcon0Circle } from "symbols-react/localized/0.circle";
 import { IconTextBubble as LocalizedIconTextBubble } from "symbols-react/localized/text.bubble";
 import { localize } from "symbols-react/localize";
+import { Icon, loadIcon, type ContainerSymbolName, type DynamicIconProps, type SymbolName } from "symbols-react/dynamic";
 import { categories, symbols, type SymbolMetadata } from "symbols-react/metadata";
+import { search } from "symbols-react/search";
 
 import * as everything from "symbols-react";
 
@@ -87,6 +89,41 @@ export const customUsage = (
     <CustomLocalized dir="rtl" contains={IconPlus} />
   </>
 );
+
+const anyName: SymbolName = symbols[0].name;
+const containerName: ContainerSymbolName = "circle";
+
+export const byName = (
+  <>
+    <Icon name="folder.badge.plus" />
+    <Icon name="folder" badge="plus" badgePosition="top-right" slash className="size-4" ref={ref} />
+    <Icon name="bell" badge />
+    <Icon name="circle" contains="heart" fallback={null} />
+    <Icon name={containerName} contains="heart" badge="plus" />
+    <Icon name={anyName} width={16} />
+    <Icon name="iphone" />
+    {search("heart", { limit: 5, category: "health" }).map((symbol) => (
+      <Icon key={symbol.name} name={symbol.name} />
+    ))}
+    {/* @ts-expect-error not a symbol name */}
+    <Icon name="folder.badge.pluss" />
+    {/* @ts-expect-error a heart has no opening */}
+    <Icon name="heart" contains="plus" />
+    {/* @ts-expect-error restricted symbols take no slash */}
+    <Icon name="iphone" slash />
+    {/* @ts-expect-error restricted symbols cannot be a badge */}
+    <Icon name="folder" badge="iphone" />
+    {/* @ts-expect-error restricted symbols cannot be contents */}
+    <Icon name="circle" contains="iphone" />
+    {/* @ts-expect-error a name is required */}
+    <Icon />
+  </>
+);
+
+export const loaded: Promise<IconComponent> = loadIcon("heart");
+export const dynamicProps: DynamicIconProps = { name: "circle", contains: "heart" };
+// @ts-expect-error not a symbol name
+loadIcon("nope");
 
 const props: IconProps = { width: 16, style: { color: "red" } };
 // Every icon can be passed around as a plain component.

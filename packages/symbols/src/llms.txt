@@ -1,0 +1,98 @@
+# symbols-react
+
+> {{count}} icons for React, drawn from SF Symbols plus {{custom}} brand and custom icons. One renderer, one weight, tree-shakeable ESM. Version {{version}}.
+
+Never guess a symbol name. Look it up first:
+
+```sh
+npx symbols-react find "delete"          # trash, xmark, delete.left, …
+npx symbols-react find "user add" --json
+npx symbols-react info folder.badge.plus  # imports, categories, what it can combine with
+```
+
+or in code: `import { search } from "symbols-react/search"` and `import { symbols } from "symbols-react/metadata"`.
+
+## Names
+
+A symbol has a dotted name (`folder.badge.plus`) and a component name made from it (`IconFolderBadgePlus`): capitalise each segment and prefix `Icon`. Filled variants end in `.fill`. Many symbols already come with `.circle`, `.square`, `.slash` and `.badge.*` variants: prefer an existing symbol over composing one.
+
+## Importing
+
+```jsx
+import { IconFolderBadgePlus } from "symbols-react";                        // tree-shaken by bundlers
+import { IconFolderBadgePlus } from "symbols-react/icons/folder.badge.plus"; // one icon, no barrel
+import { Icon } from "symbols-react/dynamic";                               // by string name, loaded on demand
+
+<IconFolderBadgePlus />
+<Icon name="folder.badge.plus" />
+```
+
+Use a static import when the icon is known while writing the code. Use `Icon` from `symbols-react/dynamic` only when the name is data. Its `name` prop is typed as the union of every symbol name.
+
+## Props
+
+Icons render one `<svg>` and take every SVG prop, plus a ref.
+
+- Colour: `currentColor` by default. Set `fill`, a `className` (`fill-red-500` or `text-red-500`), or `style`.
+- Size: 1em-based by default, so icons follow `font-size`. Set `width`/`height`, or a class such as `size-4`.
+- Accessibility: `aria-hidden` by default. Give `aria-label` for an icon that stands alone.
+- Do not wrap icons in a `<span>` to size or colour them.
+
+## Composition
+
+Combine symbols with props instead of drawing new ones. All compositions are still one `<svg>` in one colour.
+
+```jsx
+import { IconFolder, IconBell, IconCircle, IconPlus, IconHeart } from "symbols-react";
+
+<IconFolder badge={IconPlus} />                       // badge, bottom-right by default
+<IconFolder badge={IconPlus} badgePosition="top-right" />
+<IconBell badge />                                    // plain dot
+<IconBell slash />                                    // struck through
+<IconCircle contains={IconHeart} />                   // a symbol inside a container
+
+<Icon name="circle" contains="heart" />               // the same, by name
+<Icon name="folder" badge="plus" slash />
+```
+
+Rules, enforced by the types:
+
+- `contains` exists only on containers. There are {{containers}} of them: {{containerNames}}.
+- `badgePosition` is `"top-left" | "top-right" | "bottom-left" | "bottom-right"`.
+- {{restricted}} symbols carry a usage notice from Apple (`notice` in the metadata) and must be shown as drawn. They take no `badge`, `slash` or `contains`, and cannot be used as a badge or as contents.
+- Composition needs React 18 or newer.
+
+## Direction and language
+
+{{localized}} symbols have drawings for right-to-left text or another script. Import those from `symbols-react/localized/<name>`:
+
+```jsx
+import { IconTextBubble } from "symbols-react/localized/text.bubble";
+
+<IconTextBubble dir="rtl" />
+<IconTextBubble locale="ar-EG" />
+```
+
+`dir` is accepted only where a mirrored drawing exists. `locales` in the metadata lists what a symbol has.
+
+## Metadata
+
+```js
+import { symbols, categories } from "symbols-react/metadata";
+// { name, component, categories, since, aliasOf?, sameAs?, notice?, custom?, container?, locales?, localizes?, features? }
+```
+
+Categories: {{categories}}.
+
+A symbol with `aliasOf` is a deprecated name that still works. Use the name it points to.
+
+## Your own icons
+
+```jsx
+import { createIcon } from "symbols-react/create-icon";
+
+// name, width and height in units of 20 per em, then the path data
+export const IconLogo = createIcon("logo", 20, 20, "M2 2h16v16H2z");
+```
+
+Icons made this way take the same props and compose with the rest.

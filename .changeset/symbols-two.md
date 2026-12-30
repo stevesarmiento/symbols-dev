@@ -11,6 +11,8 @@ Rebuild the package around one renderer and one set of sources.
 - Symbols that SF Symbols has renamed keep their old export, marked `@deprecated`.
 - Composition: `badge`, `slash` and `contains` props combine symbols into one icon, with types that allow only combinations that can be drawn.
 - Direction and language: `symbols-react/localized/<symbol.name>` gives the 574 symbols with right-to-left or script variants a `locale` prop, and a `dir` prop where a mirrored drawing exists.
+- Icons by name: `<Icon name="folder.badge.plus" />` from `symbols-react/dynamic` loads artwork on demand, with `name`, `badge` and `contains` typed as symbol names.
+- Search: `search("settings")` from `symbols-react/search` finds symbols by name or meaning, and `npx symbols-react find` does the same from the command line. `symbols-react/llms.txt` is a guide for coding agents.
 - New entry points: `symbols-react/icons/<symbol.name>` for a single icon, `symbols-react/metadata` for names, categories and usage notices, and `symbols-react/create-icon` for making your own.
 - The package is ESM with an `exports` map and loads in Node without a bundler. Icons are hidden from screen readers unless labelled.
 

@@ -81,6 +81,44 @@ Each icon also has its own entry point, named after the symbol. This skips the p
 import { IconFolderBadgePlus } from "symbols-react/icons/folder.badge.plus";
 ```
 
+### Icons by name
+
+When the name is data, such as a value from a CMS or a setting, use `Icon` from `symbols-react/dynamic`. The artwork is loaded when the icon first renders, and `name` is typed as the union of every symbol name.
+
+```tsx
+import { Icon } from "symbols-react/dynamic";
+
+<Icon name="folder.badge.plus" />
+<Icon name="folder" badge="plus" slash />
+<Icon name="circle" contains="heart" />
+```
+
+Composition takes names here, with the same rules: only containers accept `contains`, and restricted symbols accept none of it. Until the artwork arrives the icon renders an empty `<svg>` of the same size, or the `fallback` you pass. In a React Server Component nothing is sent to the browser but the finished icon. `loadIcon(name)` gives you the component itself.
+
+For an icon you know while writing the code, import it. A bundler has to split out a file for each of the 8,429 drawings to make `Icon` work, and the table that maps names to those files is about 70 KB gzipped, loaded with the first icon.
+
+### Finding a symbol
+
+`search` finds symbols by name or by meaning, best match first.
+
+```ts
+import { search } from "symbols-react/search";
+
+search("settings")[0].name;          // "gear"
+search("delete")[0].name;            // "trash"
+search("sign out")[0].name;          // "rectangle.portrait.and.arrow.right"
+search("rain", { category: "weather", limit: 10 });
+```
+
+The same search is on the command line, which is also how an agent should look a name up instead of guessing one:
+
+```sh
+npx symbols-react find "user add"
+npx symbols-react info folder.badge.plus
+```
+
+`symbols-react/llms.txt` is a short guide to the package written for coding agents.
+
 ### Metadata
 
 `symbols-react/metadata` lists every symbol with its name, component, categories, the SF Symbols release that introduced it, and any usage restriction attached to it.

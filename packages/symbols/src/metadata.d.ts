@@ -1,6 +1,10 @@
+import type { SymbolName } from "./names.js";
+
+export type { SymbolName } from "./names.js";
+
 export interface SymbolMetadata {
   /** Dotted symbol name, such as `folder.badge.plus`. Also its path under `symbols-react/icons/`. */
-  name: string;
+  name: SymbolName;
   /** Exported component name, such as `IconFolderBadgePlus`. */
   component: string;
   /** Subject categories, such as `"devices"` or `"weather"`. */
@@ -10,9 +14,9 @@ export interface SymbolMetadata {
   /** SF Symbols release that introduced the name, such as `"2019"` or `"2024.1"`. */
   since?: string;
   /** Set on a deprecated name: the current name to use instead. */
-  aliasOf?: string;
+  aliasOf?: SymbolName;
   /** Set when the artwork is identical to another symbol's: that symbol's name. */
-  sameAs?: string;
+  sameAs?: SymbolName;
   /** Usage restriction attached to the symbol. */
   notice?: string;
   /** True for icons that aren't part of SF Symbols, such as brand logos. */
@@ -25,7 +29,7 @@ export interface SymbolMetadata {
    */
   locales?: string[];
   /** Set on a localized variant such as `text.bubble.rtl`: the symbol it is a variant of. */
-  localizes?: string;
+  localizes?: SymbolName;
 }
 
 export declare const symbols: readonly SymbolMetadata[];

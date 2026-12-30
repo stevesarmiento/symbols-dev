@@ -11,7 +11,8 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { Writable } from "node:stream";
+import { renderToPipeableStream, renderToStaticMarkup } from "react-dom/server";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -120,6 +121,83 @@ for (const symbol of symbols.filter((entry) => entry.locales)) {
     assert.equal(variant?.localizes, symbol.name, `${symbol.name}: ${code} variant`);
   }
 }
+
+// Icons by name. They load on demand, so render through a stream that waits for them.
+const { Icon, loadIcon } = await import("symbols-react/dynamic");
+const settled = (element) =>
+  new Promise((resolve, reject) => {
+    let html = "";
+    const sink = new Writable({
+      write(chunk, _encoding, done) {
+        html += chunk;
+        done();
+      },
+      final(done) {
+        // Drop the markers React leaves around a Suspense boundary.
+        resolve(html.replace(/<!--\/?\$[^>]*-->/g, ""));
+        done();
+      },
+    });
+    const stream = renderToPipeableStream(element, { onAllReady: () => stream.pipe(sink), onError: reject });
+  });
+const named = (props) => settled(createElement(Icon, props));
+
+assert.equal(await loadIcon("folder.badge.plus"), IconFolderBadgePlus, "the same component as the import");
+assert.equal(await loadIcon("doc"), icons.IconDoc, "a duplicate loads the artwork it shares");
+await assert.rejects(loadIcon("no.such.symbol"), /no symbol named "no.such.symbol"/);
+await assert.rejects(loadIcon("constructor"), /no symbol named/);
+
+assert.equal(await named({ name: "heart" }), plain("IconHeart"));
+assert.equal(await named({ name: "heart", className: "size-4", fill: "red" }), compose(icons.IconHeart, { className: "size-4", fill: "red" }));
+assert.equal(await named({ name: "folder", badge: "plus" }), compose(icons.IconFolder, { badge: icons.IconPlus }));
+assert.equal(await named({ name: "folder", badge: "plus", badgePosition: "top-left", slash: true }), compose(icons.IconFolder, { badge: icons.IconPlus, badgePosition: "top-left", slash: true }));
+assert.equal(await named({ name: "bell", badge: true }), compose(icons.IconBell, { badge: true }));
+assert.equal(await named({ name: "circle", contains: "heart" }), compose(icons.IconCircle, { contains: icons.IconHeart }));
+assert.equal(await named({ name: "iphone", badge: "plus" }), plain("IconIphone"), "a restricted symbol is shown as drawn");
+assert.equal(
+  renderToStaticMarkup(createElement(Icon, { name: "airplane", className: "size-4" })).replace(/<!--[^>]*-->/g, "").replace(/<template[^>]*><\/template>/g, ""),
+  '<svg width="1em" height="1em" class="size-4" aria-hidden="true"></svg>',
+  "holds its place until the artwork loads",
+);
+
+// Search.
+const { search } = await import("symbols-react/search");
+const first = (query, options) => search(query, options)[0]?.name;
+const top = (query, count = 8) => search(query, { limit: count }).map((symbol) => symbol.name);
+
+assert.equal(first("trash"), "trash");
+assert.equal(first("delete"), "trash");
+assert.equal(first("search"), "magnifyingglass");
+assert.equal(first("magnifying glass"), "magnifyingglass");
+assert.equal(first("share"), "square.and.arrow.up");
+assert.equal(first("sign out"), "rectangle.portrait.and.arrow.right");
+assert.equal(first("user add"), "person.badge.plus");
+assert.equal(first("folder plus"), "folder.badge.plus");
+assert.equal(first("folder.badge.plus"), "folder.badge.plus");
+assert.equal(first("IconFolderBadgePlus"), "folder.badge.plus");
+assert.equal(first("notifications"), "bell");
+assert.equal(first("doc"), "document", "a deprecated name finds the symbol it was renamed to");
+assert.equal(first("doc", { deprecated: true }), "doc");
+assert.ok(top("settings").includes("gearshape"));
+assert.ok(top("close").includes("xmark"));
+assert.ok(search("rain", { category: "weather" }).every((symbol) => symbol.categories.includes("weather")));
+assert.equal(search("heart", { limit: 3 }).length, 3);
+assert.deepEqual(search(""), []);
+assert.deepEqual(search("zzzzqqqq"), []);
+assert.ok(search("heart").every((symbol) => !symbol.aliasOf), "deprecated names are folded into their targets");
+
+// Command line.
+const cli = (...args) => execFileSync(process.execPath, [path.join(packageRoot, "dist/cli.js"), ...args], { encoding: "utf8" });
+assert.match(cli("find", "delete", "--limit", "3"), /^trash\s+IconTrash\n/);
+assert.equal(JSON.parse(cli("find", "heart", "--json", "--limit", "2"))[0].name, "heart");
+assert.match(cli("info", "circle"), /composition: badge, slash, contains/);
+assert.match(cli("info", "IconIphone"), /composition: none/);
+assert.throws(() => execFileSync(process.execPath, [path.join(packageRoot, "dist/cli.js"), "info", "nope"], { stdio: "pipe" }));
+
+// The guide for agents has every placeholder filled in.
+const guide = await fs.readFile(fileURLToPath(import.meta.resolve("symbols-react/llms.txt")), "utf8");
+assert.ok(!guide.includes("{{"), "llms.txt has an unfilled placeholder");
+assert.ok(guide.includes(symbols.length.toLocaleString("en-US")));
 
 assert.deepEqual(reactWarnings, [], "React warned while rendering");
 

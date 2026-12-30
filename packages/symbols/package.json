@@ -50,11 +50,23 @@
       "types": "./dist/create-icon.d.ts",
       "default": "./dist/create-icon.js"
     },
+    "./dynamic": {
+      "types": "./dist/dynamic.d.ts",
+      "default": "./dist/dynamic.js"
+    },
+    "./search": {
+      "types": "./dist/search.d.ts",
+      "default": "./dist/search.js"
+    },
     "./metadata": {
       "types": "./dist/metadata.d.ts",
       "default": "./dist/metadata.js"
     },
+    "./llms.txt": "./dist/llms.txt",
     "./package.json": "./package.json"
+  },
+  "bin": {
+    "symbols-react": "./dist/cli.js"
   },
   "files": [
     "dist"

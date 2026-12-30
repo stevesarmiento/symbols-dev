@@ -9,7 +9,7 @@
 // and rebuild. An SVG may contain only <path> elements.
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(packageRoot, "dist");
@@ -344,16 +344,70 @@ async function main() {
     ...(symbol.localizes && { localizes: symbol.localizes }),
   }));
   const categories = Array.from(new Set(symbols.flatMap((symbol) => symbol.categories))).sort();
+
+  // Loaders for `symbols-react/dynamic`. A duplicate loads the module that holds its artwork.
+  write(
+    "loaders.js",
+    `export const loaders = {\n${symbols
+      .map((symbol) => `${JSON.stringify(symbol.name)}:()=>import("./icons/${symbol.sameAs ?? symbol.name}.js")`)
+      .join(",\n")}\n};\n`,
+  );
+
+  const union = (list) => list.map((symbol) => JSON.stringify(symbol.name)).join(" | ");
+  const restricted = symbols.filter((symbol) => symbol.traits.type === "IconComponent");
+  const containerSymbols = symbols.filter((symbol) => symbol.traits.type === "ContainerIcon");
+  write(
+    "names.d.ts",
+    [
+      `/** The dotted name of every symbol. */`,
+      `export type SymbolName = ${union(symbols)};`,
+      `/** Symbols that must be shown as drawn. They take no badge, slash or contents. */`,
+      `export type RestrictedSymbolName = ${union(restricted)};`,
+      `/** Symbols with an opening that another symbol can be placed inside. */`,
+      `export type ContainerSymbolName = ${union(containerSymbols)};`,
+      `/** Symbols that can be combined with others. */`,
+      `export type ComposableSymbolName = Exclude<SymbolName, RestrictedSymbolName>;`,
+      "",
+    ].join("\n"),
+  );
+
+  // Every search keyword has to describe part of a real symbol name.
+  const { keywords } = await import(pathToFileURL(path.join(packageRoot, "src/keywords.js")).href);
+  const dottedNames = symbols.map((symbol) => `.${symbol.name}.`);
+  const unmatched = Object.keys(keywords).filter((key) => !dottedNames.some((name) => name.includes(`.${key}.`)));
+  if (unmatched.length > 0) throw new Error(`src/keywords.js: no symbol name contains ${unmatched.join(", ")}`);
+
+  const { version } = JSON.parse(await fs.readFile(path.join(packageRoot, "package.json"), "utf8"));
+  const facts = {
+    count: symbols.length.toLocaleString("en-US"),
+    custom: symbols.filter((symbol) => symbol.custom).length,
+    version,
+    containers: containerSymbols.filter((symbol) => !symbol.aliasOf).length,
+    containerNames: containerSymbols.filter((symbol) => !symbol.aliasOf).map((symbol) => `\`${symbol.name}\``).join(", "),
+    restricted: restricted.length.toLocaleString("en-US"),
+    localized: localized.length,
+    categories: categories.join(", "),
+  };
+  const guide = (await fs.readFile(path.join(packageRoot, "src/llms.txt"), "utf8")).replace(/\{\{(\w+)\}\}/g, (_, key) => {
+    if (!(key in facts)) throw new Error(`src/llms.txt: unknown placeholder {{${key}}}`);
+    return facts[key];
+  });
+  write("llms.txt", guide);
   write(
     "metadata.js",
     `export const categories = ${JSON.stringify(categories)};\nexport const symbols = [\n${metadata.map((entry) => JSON.stringify(entry)).join(",\n")}\n];\n`,
   );
 
-  for (const file of ["create-icon.js", "create-icon.d.ts", "localize.js", "localize.d.ts", "types.d.ts", "metadata.d.ts"]) {
+  const copied = [
+    "create-icon.js", "create-icon.d.ts", "localize.js", "localize.d.ts", "dynamic.js", "dynamic.d.ts",
+    "search.js", "search.d.ts", "keywords.js", "cli.js", "types.d.ts", "metadata.d.ts",
+  ];
+  for (const file of copied) {
     writes.push(fs.copyFile(path.join(packageRoot, "src", file), path.join(distDir, file)));
   }
 
   await Promise.all(writes);
+  await fs.chmod(path.join(distDir, "cli.js"), 0o755);
 
   const artwork = symbols.filter((symbol) => !symbol.sameAs).length;
   console.log(
