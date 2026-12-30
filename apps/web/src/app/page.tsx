@@ -1,7 +1,7 @@
 'use client'
 
 import { Suspense } from 'react';
-import { CommandSearch } from '@/components/CommandSearch';
+import { HeroSearch } from '@/components/HeroSearch';
 import { useSearchParams } from 'next/navigation'; // To get URL params
 import BackgroundIconGrid from '../components/BackgroundIconGrid';
 
@@ -15,7 +15,7 @@ function HomeContent() {
       <BackgroundIconGrid />
       <main className="relative flex w-full min-h-[calc(100dvh-10rem)] flex-col items-center justify-center motion-preset-blur-up-md motion-preset-fade-md motion-scale-in-90 motion-ease-spring-snappy motion-duration-150">
         <div className="w-full max-w-2xl px-4">
-          <CommandSearch initialValue={initialSearchFromUrl} />
+          <HeroSearch initialQuery={initialSearchFromUrl} />
         </div>
       </main>
     </>

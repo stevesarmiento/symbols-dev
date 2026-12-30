@@ -467,3 +467,256 @@
     backdrop-filter: blur(10px);
   }
 }
+@utility scrollbar-hide {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Search palette results: a scroll-driven fade on BOTH edges. The top fade grows in as the list
+   scrolls down, the bottom fade melts away as the end is reached. Registered properties make the
+   fade lengths animatable by the scroll timeline; unsupported browsers just get no fade. */
+@property --search-fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --search-fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@supports (animation-timeline: scroll(self)) {
+  .search-results-scroll {
+    animation:
+      search-fade-top linear both,
+      search-fade-bottom linear both;
+    animation-timeline: scroll(self), scroll(self);
+    animation-range:
+      0 1.5rem,
+      calc(100% - 1.5rem) 100%;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 var(--search-fade-top),
+      #000 calc(100% - var(--search-fade-bottom)),
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 var(--search-fade-top),
+      #000 calc(100% - var(--search-fade-bottom)),
+      transparent 100%
+    );
+  }
+}
+
+@keyframes search-fade-top {
+  from {
+    --search-fade-top: 0px;
+  }
+
+  to {
+    --search-fade-top: 28px;
+  }
+}
+
+@keyframes search-fade-bottom {
+  from {
+    --search-fade-bottom: 28px;
+  }
+
+  to {
+    --search-fade-bottom: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-results-scroll {
+    animation: none;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+
+/*
+ * Home hero search palette. It opens on top of the hero search bar with the same box, so the bar
+ * appears to become the input, then the results grow down out of it (and collapse back on close).
+ * Unlayered on purpose, so nothing from the utility layers can override the motion.
+ * The dialog content is a bare positioned wrapper around the visible box (`-box`) and the shortcut
+ * legend below it (`-legend`); it keeps a no-op animation of its own in both states so Radix waits
+ * for the close to finish before unmounting. The two no-ops need different names: Radix only waits
+ * when the animation name changes on close.
+ *
+ * Spring open: the results reach full height in the first ~40% (about 110ms), carry a few pixels
+ * past it as bottom padding, then settle back. `fr` cannot overshoot on its own, hence the padding.
+ */
+@keyframes hero-search-palette-body-open {
+  0% {
+    grid-template-rows: 0fr;
+    padding-bottom: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
+  }
+
+  40% {
+    grid-template-rows: 1fr;
+    padding-bottom: 4px;
+    animation-timing-function: ease-out;
+  }
+
+  58% {
+    grid-template-rows: 1fr;
+    padding-bottom: 7px;
+    animation-timing-function: ease-in-out;
+  }
+
+  100% {
+    grid-template-rows: 1fr;
+    padding-bottom: 0;
+  }
+}
+
+@keyframes hero-search-palette-body-close {
+  from {
+    grid-template-rows: 1fr;
+  }
+
+  to {
+    grid-template-rows: 0fr;
+  }
+}
+
+@keyframes hero-search-palette-lift {
+  from {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes hero-search-palette-settle {
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes hero-search-palette-results-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-search-palette-hold {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Not a copy of -hold: the CSS minifier folds identical keyframes into one name. */
+@keyframes hero-search-palette-hold-out {
+  from {
+    visibility: visible;
+  }
+
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes hero-search-palette-legend-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes hero-search-palette-legend-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.hero-search-palette-body {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.hero-search-palette[data-state='open'] {
+  animation: hero-search-palette-hold 0.01s linear both;
+}
+
+.hero-search-palette[data-state='open'] .hero-search-palette-box {
+  animation: hero-search-palette-lift 0.14s ease-out both;
+}
+
+/* The legend waits for the box to reach full height, then fades in just beneath it. */
+.hero-search-palette[data-state='open'] .hero-search-palette-legend {
+  animation: hero-search-palette-legend-in 0.2s ease-out 0.12s both;
+}
+
+.hero-search-palette[data-state='open'] .hero-search-palette-body {
+  animation: hero-search-palette-body-open 0.28s linear both;
+}
+
+.hero-search-palette[data-state='open'] .hero-search-palette-body > * {
+  animation: hero-search-palette-results-in 0.1s ease-out both;
+}
+
+.hero-search-palette[data-state='closed'] {
+  animation: hero-search-palette-hold-out 0.12s linear both;
+}
+
+.hero-search-palette[data-state='closed'] .hero-search-palette-box {
+  animation: hero-search-palette-settle 0.12s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.hero-search-palette[data-state='closed'] .hero-search-palette-legend {
+  animation: hero-search-palette-legend-out 0.06s ease-out both;
+}
+
+.hero-search-palette[data-state='closed'] .hero-search-palette-body {
+  animation: hero-search-palette-body-close 0.12s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+/*
+ * Floating: no bar on the page for the palette to grow out of, so the bar itself arrives (and
+ * leaves) with a short fade instead of standing still.
+ */
+@keyframes hero-search-palette-float-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+}
+
+@keyframes hero-search-palette-float-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.hero-search-palette[data-floating][data-state='open'] {
+  animation: hero-search-palette-float-in 0.16s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.hero-search-palette[data-floating][data-state='closed'] {
+  animation: hero-search-palette-float-out 0.12s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-search-palette[data-state],
+  .hero-search-palette[data-state] .hero-search-palette-box,
+  .hero-search-palette[data-state] .hero-search-palette-legend,
+  .hero-search-palette[data-state] .hero-search-palette-body,
+  .hero-search-palette[data-state] .hero-search-palette-body > * {
+    animation-duration: 0.01ms;
+    animation-delay: 0s;
+  }
+}
