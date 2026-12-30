@@ -76,7 +76,7 @@ export function CommandSearch({ initialValue }: CommandSearchProps) {
         <Command className="h-auto w-full transform-origin-top">
           <CommandInput 
             className="text-sm font-berkeley-mono"
-            placeholder="Search over 6,000 symbols..." 
+            placeholder="Search over 9,700 symbols..."
             value={inputValue}
             onValueChange={handleInputChange}
           />

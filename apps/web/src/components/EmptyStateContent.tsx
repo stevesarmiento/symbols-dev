@@ -23,7 +23,7 @@ import {
         icon: <IconTypescriptLogo className="w-5 h-5 fill-current text-purple-500" />
       },
       {
-        title: "6,000+ Symbols",
+        title: "9,700+ Symbols",
         description: "Logos, symbols, and so much more.",
         icon: <IconBooksVertical className="w-5 h-5 fill-current text-yellow-500" />
       },
