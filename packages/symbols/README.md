@@ -95,7 +95,7 @@ import { Icon } from "symbols-react/dynamic";
 
 Composition takes names here, with the same rules: only containers accept `contains`, and restricted symbols accept none of it. Until the artwork arrives the icon renders an empty `<svg>` of the same size, or the `fallback` you pass. In a React Server Component nothing is sent to the browser but the finished icon. `loadIcon(name)` gives you the component itself.
 
-For an icon you know while writing the code, import it. A bundler has to split out a file for each of the 8,429 drawings to make `Icon` work, and the table that maps names to those files is about 70 KB gzipped, loaded with the first icon.
+Icons load in groups of 32 neighbouring names, so asking for one brings its neighbours along: about 10 KB gzipped a group. That keeps a bundler to a few hundred chunks instead of thousands, and a list of related icons usually comes from one or two of them. For an icon you know while writing the code, import it: that ships only its own path.
 
 ### Finding a symbol
 

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { loaders, starts } from "./loaders.js";
 
 const h = React.createElement;
 
@@ -6,23 +7,29 @@ const h = React.createElement;
 const components = new Map();
 // One lazy component for each combination of symbol, badge and contents.
 const combinations = new Map();
-let table;
 
-/**
- * Loads one icon by symbol name. The table of names is itself loaded on first use, so
- * importing this module costs almost nothing until an icon is asked for.
- */
+// Icons load in groups of neighbouring names. `starts` holds the first name of each
+// group in sorted order, so the group for a name is found by binary search.
+function groupOf(name) {
+  let low = 0;
+  let high = starts.length - 1;
+  while (low < high) {
+    const middle = (low + high + 1) >> 1;
+    if (starts[middle] <= name) low = middle;
+    else high = middle - 1;
+  }
+  return low;
+}
+
+/** Loads one icon by symbol name, along with the few dozen icons whose names sit beside it. */
 export function loadIcon(name) {
   let pending = components.get(name);
   if (!pending) {
-    table ||= import("./loaders.js");
-    pending = table
-      .then(({ loaders }) => {
-        if (!Object.prototype.hasOwnProperty.call(loaders, name)) throw new Error(`symbols-react: there is no symbol named "${name}"`);
-        return loaders[name]();
-      })
-      // An icon module has one export: the icon.
-      .then((module) => Object.values(module)[0]);
+    pending = loaders[groupOf(String(name))]().then(({ icons }) => {
+      const Icon = icons[name];
+      if (!Icon) throw new Error(`symbols-react: there is no symbol named "${name}"`);
+      return Icon;
+    });
     components.set(name, pending);
     // Let a later render try again after a failed download.
     pending.catch(() => components.delete(name));

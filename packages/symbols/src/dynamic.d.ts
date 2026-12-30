@@ -43,8 +43,9 @@ export type DynamicIconProps = SharedProps &
   );
 
 /**
- * An icon chosen by symbol name. The artwork loads when the icon first renders, so use
- * this when the name is data. For an icon known ahead of time, import it instead.
+ * An icon chosen by symbol name. The artwork loads when the icon first renders, in a
+ * group with the few dozen symbols whose names sit beside it. Use this when the name is
+ * data. For an icon known ahead of time, import it instead.
  *
  * `badge` and `contains` take symbol names, with the same rules as the imported icons:
  * only containers take `contains`, and restricted symbols take no composition.

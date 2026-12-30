@@ -38,6 +38,9 @@ const LOCALE_SUFFIXES = new Set([
 
 const COORDINATE_DECIMALS = 2;
 
+// Symbols per lazily loaded group in \`symbols-react/dynamic\`.
+const GROUP_SIZE = Number(process.env.SYMBOLS_GROUP_SIZE) || 32;
+
 function parseCsv(text) {
   const rows = [];
   let row = [];
@@ -345,12 +348,28 @@ async function main() {
   }));
   const categories = Array.from(new Set(symbols.flatMap((symbol) => symbol.categories))).sort();
 
-  // Loaders for `symbols-react/dynamic`. A duplicate loads the module that holds its artwork.
+  // `symbols-react/dynamic` loads icons in groups of neighbouring names. One chunk per icon
+  // would mean thousands of chunks for a bundler to plan on every route; a few hundred
+  // groups keep builds fast, and a list of related icons usually sits in one or two of them.
+  const groups = [];
+  for (let start = 0; start < symbols.length; start += GROUP_SIZE) groups.push(symbols.slice(start, start + GROUP_SIZE));
+  await fs.mkdir(path.join(distDir, "groups"), { recursive: true });
+  groups.forEach((group, index) => {
+    const imports = group.map((symbol, i) => {
+      const source = symbol.sameAs ? byName.get(symbol.sameAs) : symbol;
+      return `import { ${source.component} as i${i} } from "../icons/${source.name}.js";`;
+    });
+    const entries = group.map((symbol, i) => `${JSON.stringify(symbol.name)}: i${i}`);
+    write(`groups/${index}.js`, `${imports.join("\n")}\nexport const icons = { __proto__: null, ${entries.join(", ")} };\n`);
+  });
   write(
     "loaders.js",
-    `export const loaders = {\n${symbols
-      .map((symbol) => `${JSON.stringify(symbol.name)}:()=>import("./icons/${symbol.sameAs ?? symbol.name}.js")`)
-      .join(",\n")}\n};\n`,
+    [
+      `// The first symbol name in each group, in order. A name belongs to the last group that starts at or before it.`,
+      `export const starts = ${JSON.stringify(groups.map((group) => group[0].name))};`,
+      `export const loaders = [\n${groups.map((_, index) => `() => import("./groups/${index}.js")`).join(",\n")}\n];`,
+      "",
+    ].join("\n"),
   );
 
   const union = (list) => list.map((symbol) => JSON.stringify(symbol.name)).join(" | ");
