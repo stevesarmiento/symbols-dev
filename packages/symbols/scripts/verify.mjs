@@ -160,6 +160,18 @@ assert.equal(
   "holds its place until the artwork loads",
 );
 
+await loadIcon("airplane");
+assert.equal(
+  renderToStaticMarkup(createElement(Icon, { name: "airplane", className: "size-4" })).replace(/<!--[^>]*-->/g, ""),
+  compose(icons.IconAirplane, { className: "size-4" }),
+  "draws at once when the artwork has loaded",
+);
+assert.equal(
+  renderToStaticMarkup(createElement(Icon, { name: "airplane.circle", badge: "plus" })).replace(/<!--[^>]*-->/g, ""),
+  compose(icons.IconAirplaneCircle, { badge: icons.IconPlus }),
+  "a neighbour arrived in the same group, so it draws at once too",
+);
+
 // Search.
 const { search } = await import("symbols-react/search");
 const first = (query, options) => search(query, options)[0]?.name;

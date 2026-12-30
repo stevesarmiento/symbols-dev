@@ -150,6 +150,11 @@ function parseSvg(source, file) {
   return { width: ceil(viewBox[2]), height: ceil(viewBox[3]), paths };
 }
 
+// A single-quoted string literal. JSON is full of double quotes, so this needs few escapes.
+function quote(text) {
+  return `'${text.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, "\\n")}'`;
+}
+
 function renderBody(paths) {
   const entries = paths.map((entry) =>
     typeof entry === "string" ? JSON.stringify(entry) : `{ d: ${JSON.stringify(entry.d)}, fillRule: "evenodd" }`,
@@ -414,11 +419,12 @@ async function main() {
   write("llms.txt", guide);
   write(
     "metadata.js",
-    `export const categories = ${JSON.stringify(categories)};\nexport const symbols = [\n${metadata.map((entry) => JSON.stringify(entry)).join(",\n")}\n];\n`,
+    // One string for JSON.parse: engines read JSON several times faster than the same data as code.
+    `export const categories = ${JSON.stringify(categories)};\nexport const symbols = /*#__PURE__*/ JSON.parse(${quote(JSON.stringify(metadata))});\n`,
   );
 
   const copied = [
-    "create-icon.js", "create-icon.d.ts", "localize.js", "localize.d.ts", "dynamic.js", "dynamic.d.ts",
+    "create-icon.js", "create-icon.d.ts", "localize.js", "localize.d.ts", "dynamic.js", "dynamic-icon.js", "load.js", "dynamic.d.ts",
     "search.js", "search.d.ts", "keywords.js", "cli.js", "types.d.ts", "metadata.d.ts",
   ];
   for (const file of copied) {
