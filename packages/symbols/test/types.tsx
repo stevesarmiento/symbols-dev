@@ -16,6 +16,9 @@ import {
 } from "symbols-react";
 import { createIcon } from "symbols-react/create-icon";
 import { IconFolderBadgePlus } from "symbols-react/icons/folder.badge.plus";
+import { Icon0Circle as LocalizedIcon0Circle } from "symbols-react/localized/0.circle";
+import { IconTextBubble as LocalizedIconTextBubble } from "symbols-react/localized/text.bubble";
+import { localize } from "symbols-react/localize";
 import { categories, symbols, type SymbolMetadata } from "symbols-react/metadata";
 
 import * as everything from "symbols-react";
@@ -59,6 +62,29 @@ export const notComposable = (
     <IconCircle contains={IconIphone} />
     {/* @ts-expect-error badge positions are the four corners */}
     <IconFolder badge={IconPlus} badgePosition="middle" />
+  </>
+);
+
+const locale: string = "ar-EG";
+
+export const localized = (
+  <>
+    <LocalizedIconTextBubble dir="rtl" />
+    <LocalizedIconTextBubble locale={locale} className="size-4" slash ref={ref} />
+    <LocalizedIcon0Circle locale="hi" badge={IconPlus} />
+    {/* @ts-expect-error this symbol has no right-to-left drawing, so it takes no direction */}
+    <LocalizedIcon0Circle dir="rtl" />
+    {/* @ts-expect-error icons from the package root are not localized */}
+    <IconFolder locale="ar" />
+  </>
+);
+
+const variants: readonly ("ar" | "hi")[] = LocalizedIcon0Circle.locales;
+const CustomLocalized = localize(IconFolder, { rtl: IconBell });
+export const customUsage = (
+  <>
+    {variants.length}
+    <CustomLocalized dir="rtl" contains={IconPlus} />
   </>
 );
 

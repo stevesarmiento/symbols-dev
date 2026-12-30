@@ -10,6 +10,7 @@ Rebuild the package around one renderer and one set of sources.
 - Adds 80 symbols and exports the 10 custom icons that shipped without an export.
 - Symbols that SF Symbols has renamed keep their old export, marked `@deprecated`.
 - Composition: `badge`, `slash` and `contains` props combine symbols into one icon, with types that allow only combinations that can be drawn.
+- Direction and language: `symbols-react/localized/<symbol.name>` gives the 574 symbols with right-to-left or script variants a `locale` prop, and a `dir` prop where a mirrored drawing exists.
 - New entry points: `symbols-react/icons/<symbol.name>` for a single icon, `symbols-react/metadata` for names, categories and usage notices, and `symbols-react/create-icon` for making your own.
 - The package is ESM with an `exports` map and loads in Node without a bundler. Icons are hidden from screen readers unless labelled.
 

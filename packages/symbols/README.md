@@ -54,6 +54,25 @@ The types say what combines with what. `contains` exists only on the 66 icons wi
 
 Composed icons use React's `useId`, so they need React 18 or later.
 
+### Direction and language
+
+574 symbols have other drawings for right-to-left text or for a script: a mirrored speech bubble, an Arabic numeral, a Devanagari letter. Import those from `symbols-react/localized/<symbol.name>` and tell the icon which language it is in.
+
+```jsx
+import { IconTextBubble } from "symbols-react/localized/text.bubble";
+import { Icon0Circle } from "symbols-react/localized/0.circle";
+import { IconCharacter } from "symbols-react/localized/character";
+
+<IconTextBubble dir="rtl" />      // text.bubble.rtl
+<IconTextBubble locale="ar-EG" /> // also mirrored: Arabic reads right to left
+<Icon0Circle locale="hi" />       // 0.circle.hi
+<IconCharacter locale={locale} /> // character.ja, character.ko, … or the Latin drawing
+```
+
+`locale` takes any language tag and only its language is used. `dir` is accepted only by icons that have a mirrored drawing, and wins over the direction the language implies. Without a matching drawing the icon is the same as the one from the package root, and every other prop, composition included, works as usual.
+
+Only the drawings an icon has are loaded with it. `Icon.locales` lists them, and so does `locales` in the metadata. To pair your own icons, use `localize(Base, { rtl: Mirrored, ar: Arabic })` from `symbols-react/localize`.
+
 ### Importing one icon
 
 Each icon also has its own entry point, named after the symbol. This skips the package index, which helps dev servers that load it whole.

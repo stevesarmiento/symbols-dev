@@ -30,6 +30,12 @@ const FEATURES = new Set(["multicolor", "variable"]);
 // Marks symbols new in the latest SF Symbols release. `since` already covers it.
 const IGNORED_CATEGORIES = new Set(["whatsnew"]);
 
+// Suffixes SF Symbols uses for a symbol redrawn for a script, or mirrored for
+// right-to-left text: "text.bubble.rtl", "character.ar".
+const LOCALE_SUFFIXES = new Set([
+  "rtl", "ar", "bn", "el", "gu", "he", "hi", "ja", "km", "kn", "ko", "ml", "mni", "mr", "my", "or", "pa", "ru", "sat", "si", "ta", "te", "th", "zh",
+]);
+
 const COORDINATE_DECIMALS = 2;
 
 function parseCsv(text) {
@@ -235,8 +241,21 @@ async function main() {
     if (symbols.some((symbol) => symbol.component === component)) throw new Error(`legacy export ${component} is now a real symbol`);
   }
 
+  // Link each localized variant to the symbol it localizes.
+  for (const symbol of symbols) {
+    const cut = symbol.name.lastIndexOf(".");
+    const base = byName.get(symbol.name.slice(0, cut));
+    const code = symbol.name.slice(cut + 1);
+    if (cut > 0 && base && !symbol.custom && LOCALE_SUFFIXES.has(code)) {
+      symbol.localizes = base.name;
+      (base.variants ??= []).push({ code, symbol });
+    }
+  }
+  const localized = symbols.filter((symbol) => symbol.variants);
+
   await fs.rm(distDir, { recursive: true, force: true });
   await fs.mkdir(iconsDir, { recursive: true });
+  await fs.mkdir(path.join(distDir, "localized"), { recursive: true });
 
   const writes = [];
   const write = (file, contents) => writes.push(fs.writeFile(path.join(distDir, file), contents, "utf8"));
@@ -265,6 +284,24 @@ async function main() {
     );
   }
 
+  // One module per symbol with variants, so an app bundles only the variants of the icons it localizes.
+  for (const symbol of localized) {
+    const local = (component) => `${component}$`;
+    const imports = [symbol, ...symbol.variants.map((variant) => variant.symbol)].map(
+      (entry) => `import { ${entry.component} as ${local(entry.component)} } from "../icons/${entry.name}.js";`,
+    );
+    const variants = symbol.variants.map(({ code, symbol: variant }) => `${code}: ${local(variant.component)}`).join(", ");
+    write(
+      `localized/${symbol.name}.js`,
+      `import { localize } from "../localize.js";\n${imports.join("\n")}\nexport const ${symbol.component} = /*#__PURE__*/ localize(${local(symbol.component)}, { ${variants} });\n`,
+    );
+    const codes = symbol.variants.map(({ code }) => JSON.stringify(code)).join(" | ");
+    write(
+      `localized/${symbol.name}.d.ts`,
+      `import type { LocalizedIcon } from "../types.js";\nimport type { ${symbol.component} as Base } from "../icons/${symbol.name}.js";\n/**\n * \`${symbol.name}\`, with variants for ${symbol.variants.map(({ code }) => code).join(", ")}.\n */\nexport declare const ${symbol.component}: LocalizedIcon<typeof Base, ${codes}>;\n`,
+    );
+  }
+
   const legacy = Object.entries(LEGACY_EXPORTS).map(([component, name]) => ({ component, target: byName.get(name) }));
 
   write(
@@ -281,7 +318,7 @@ async function main() {
     "index.d.ts",
     [
       `import type { ComposableIcon, ContainerIcon, IconComponent } from "./types.js";`,
-      `export type { BadgePosition, ComposableIcon, CompositionProps, ContainerIcon, ContainerProps, IconComponent, IconOpening, IconPath, IconProps } from "./types.js";`,
+      `export type { BadgePosition, ComposableIcon, CompositionProps, ContainerIcon, ContainerProps, DirectionProps, IconComponent, IconOpening, IconPath, IconProps, LocaleProps, LocalizedIcon } from "./types.js";`,
       "",
       ...symbols.map((symbol) => `${docComment(symbol, byName)}\nexport declare const ${symbol.component}: ${symbol.traits.type};`),
       ...legacy.map(
@@ -303,6 +340,8 @@ async function main() {
     ...(symbol.notice && { notice: symbol.notice }),
     ...(symbol.custom && { custom: true }),
     ...(symbol.traits.type === "ContainerIcon" && { container: true }),
+    ...(symbol.variants && { locales: symbol.variants.map(({ code }) => code) }),
+    ...(symbol.localizes && { localizes: symbol.localizes }),
   }));
   const categories = Array.from(new Set(symbols.flatMap((symbol) => symbol.categories))).sort();
   write(
@@ -310,7 +349,7 @@ async function main() {
     `export const categories = ${JSON.stringify(categories)};\nexport const symbols = [\n${metadata.map((entry) => JSON.stringify(entry)).join(",\n")}\n];\n`,
   );
 
-  for (const file of ["create-icon.js", "create-icon.d.ts", "types.d.ts", "metadata.d.ts"]) {
+  for (const file of ["create-icon.js", "create-icon.d.ts", "localize.js", "localize.d.ts", "types.d.ts", "metadata.d.ts"]) {
     writes.push(fs.copyFile(path.join(packageRoot, "src", file), path.join(distDir, file)));
   }
 
@@ -319,7 +358,7 @@ async function main() {
   const artwork = symbols.filter((symbol) => !symbol.sameAs).length;
   console.log(
     `built ${symbols.length} symbols (${artwork} with artwork, ${symbols.length - artwork} re-exports, ` +
-      `${symbols.filter((symbol) => symbol.aliasOf).length} deprecated aliases), ${(pathBytes / 1e6).toFixed(1)} MB of path data`,
+      `${symbols.filter((symbol) => symbol.aliasOf).length} deprecated aliases, ${localized.length} localized), ${(pathBytes / 1e6).toFixed(1)} MB of path data`,
   );
 }
 

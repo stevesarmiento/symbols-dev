@@ -95,6 +95,32 @@ for (const symbol of symbols.filter((entry) => entry.container)) {
   assert.notEqual(compose(icons[symbol.component], { contains: icons.IconHeart }), compose(icons[symbol.component], {}), `${symbol.name} takes contents`);
 }
 
+// Localized icons.
+const { IconTextBubble } = await import("symbols-react/localized/text.bubble");
+const { IconCharacter } = await import("symbols-react/localized/character");
+const { Icon0Circle } = await import("symbols-react/localized/0.circle");
+const plain = (name) => compose(icons[name], {});
+
+assert.deepEqual(IconTextBubble.locales, ["rtl"]);
+assert.equal(compose(IconTextBubble, {}), plain("IconTextBubble"));
+assert.equal(compose(IconTextBubble, { dir: "rtl" }), plain("IconTextBubbleRtl"));
+assert.equal(compose(IconTextBubble, { locale: "ar-EG" }), plain("IconTextBubbleRtl"), "a right-to-left language selects the mirrored drawing");
+assert.equal(compose(IconTextBubble, { locale: "he", dir: "ltr" }), plain("IconTextBubble"), "an explicit direction wins over the language's");
+assert.equal(compose(IconTextBubble, { locale: "fr" }), plain("IconTextBubble"));
+assert.equal(compose(IconCharacter, { locale: "ja-JP" }), plain("IconCharacterJa"));
+assert.equal(compose(IconCharacter, { locale: "zh_Hant" }), plain("IconCharacterZh"));
+assert.equal(compose(Icon0Circle, { locale: "ar" }), plain("Icon0CircleAr"), "a drawing for the language wins over mirroring");
+assert.equal(compose(Icon0Circle, { locale: "hi", className: "size-4" }), compose(icons.Icon0CircleHi, { className: "size-4" }), "other props pass through");
+assert.equal(compose(IconTextBubble, { dir: "rtl", slash: true }), compose(icons.IconTextBubbleRtl, { slash: true }), "and so does composition");
+assert.equal(IconTextBubble.displayName, "IconTextBubble");
+
+for (const symbol of symbols.filter((entry) => entry.locales)) {
+  for (const code of symbol.locales) {
+    const variant = symbols.find((entry) => entry.name === `${symbol.name}.${code}`);
+    assert.equal(variant?.localizes, symbol.name, `${symbol.name}: ${code} variant`);
+  }
+}
+
 assert.deepEqual(reactWarnings, [], "React warned while rendering");
 
 // Types resolve through the exports map.

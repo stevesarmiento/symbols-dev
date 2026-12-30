@@ -42,6 +42,28 @@ export type ComposableIcon = Component<IconProps & CompositionProps> & { readonl
 /** An icon with an opening that another symbol can be placed inside. */
 export type ContainerIcon = Component<IconProps & CompositionProps & ContainerProps> & { readonly [composable]: true };
 
+export interface LocaleProps {
+  /**
+   * The language the icon appears in, as a locale such as `"ar"` or `"hi-IN"`. The icon
+   * uses its drawing for that language if it has one. A right-to-left language also
+   * selects the right-to-left drawing.
+   */
+  locale?: string;
+}
+
+export interface DirectionProps {
+  /** Text direction. `"rtl"` selects the drawing made for right-to-left text. */
+  dir?: "ltr" | "rtl";
+}
+
+/**
+ * An icon from `symbols-react/localized/…`. `Locales` lists the variants it has: language
+ * codes, plus `"rtl"` when it has a right-to-left drawing. Only then does it take `dir`.
+ */
+export type LocalizedIcon<Base extends IconComponent, Locales extends string> = React.ForwardRefExoticComponent<
+  Omit<React.ComponentProps<Base>, "dir"> & LocaleProps & ("rtl" extends Locales ? DirectionProps : unknown)
+> & { readonly locales: readonly Locales[] };
+
 /** One `<path>`: its `d` string, or its props when it needs more than `d`. */
 export type IconPath = string | (React.SVGProps<SVGPathElement> & { d: string });
 

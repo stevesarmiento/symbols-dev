@@ -19,6 +19,13 @@ export interface SymbolMetadata {
   custom?: true;
   /** True when another symbol can be placed inside this one with `contains`. */
   container?: true;
+  /**
+   * Variants the symbol has for a language or for right-to-left text, such as
+   * `["ar", "hi", "rtl"]`. It can be imported from `symbols-react/localized/<name>`.
+   */
+  locales?: string[];
+  /** Set on a localized variant such as `text.bubble.rtl`: the symbol it is a variant of. */
+  localizes?: string;
 }
 
 export declare const symbols: readonly SymbolMetadata[];

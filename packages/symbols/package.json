@@ -38,6 +38,14 @@
       "types": "./dist/icons/*.d.ts",
       "default": "./dist/icons/*.js"
     },
+    "./localized/*": {
+      "types": "./dist/localized/*.d.ts",
+      "default": "./dist/localized/*.js"
+    },
+    "./localize": {
+      "types": "./dist/localize.d.ts",
+      "default": "./dist/localize.js"
+    },
     "./create-icon": {
       "types": "./dist/create-icon.d.ts",
       "default": "./dist/create-icon.js"
