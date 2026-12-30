@@ -31,6 +31,29 @@ Icons take the colour of the text around them and scale with its font size. Set 
 
 Every icon accepts the props of an `<svg>` element and forwards its ref. Icons are hidden from screen readers unless you pass `aria-label`, `aria-labelledby` or `role`.
 
+### Composition
+
+Combine symbols with props. The result is one icon: it takes the same props, colour and size as any other.
+
+```tsx
+import { IconBell, IconCircleFill, IconFolder, IconHeartFill, IconPlus } from "symbols-react";
+
+<IconFolder badge={IconPlus} />                          // a plus badge
+<IconFolder badge={IconPlus} badgePosition="top-right" />
+<IconFolder badge />                                     // a plain dot
+<IconBell slash />
+<IconFolder contains={IconHeartFill} />                  // a heart inside the folder
+<IconCircleFill contains={IconHeartFill} />              // a heart cut out of a filled circle
+```
+
+- **`badge`** puts a symbol in a corner, cut out of a filled circle. A `.circle` symbol such as `IconPlusCircle` is used as drawn, and `true` gives a dot. `badgePosition` picks the corner and defaults to `"bottom-right"`.
+- **`slash`** draws a line through the icon.
+- **`contains`** places a symbol inside a container. A filled container has its contents cut out of it. Small symbols read better filled, so prefer the `Fill` variant of what goes inside.
+
+The types say what combines with what. `contains` exists only on the 66 icons with a measured opening, such as circles, squares, shields, folders and speech bubbles (`container: true` in the metadata). The 900 symbols that Apple restricts to referring to its own products, like `IconIphone`, are shown as drawn: they take no composition props and can't be used as a badge or placed in a container.
+
+Composed icons use React's `useId`, so they need React 18 or later.
+
 ### Importing one icon
 
 Each icon also has its own entry point, named after the symbol. This skips the package index, which helps dev servers that load it whole.
@@ -52,7 +75,7 @@ symbols.find((symbol) => symbol.name === "folder.badge.plus");
 
 ### Your own icons
 
-`createIcon` makes a component that behaves like the built-in ones. Artwork is drawn at 20 units per em.
+`createIcon` makes a component that behaves like the built-in ones, composition included. Artwork is drawn at 20 units per em.
 
 ```tsx
 import { createIcon } from "symbols-react/create-icon";
@@ -79,6 +102,8 @@ bun run build        # generate dist/ from svg/
 bun run test         # load, render and type-check the build
 bun run visual-diff  # rasterise every icon and compare it with its source SVG
 ```
+
+`visual-diff --compose` compares composed icons with the variants SF Symbols draws by hand, and `scripts/measure-containers.mjs` measures the openings that `contains` uses into `svg/containers.json`.
 
 To add an icon, put its SVG in `svg/custom`, add a row to `svg/custom/manifest.csv` and rebuild. File names are lowercase and dot-separated (`my.icon.svg` becomes `IconMyIcon`), and an SVG may contain only `<path>` elements in a viewBox starting at `0 0`.
 

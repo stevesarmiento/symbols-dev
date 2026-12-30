@@ -2,6 +2,9 @@
 //
 //   node scripts/visual-diff.mjs                     built icons against their source SVGs
 //   node scripts/visual-diff.mjs --baseline <dir>    built icons against an older release
+//   node scripts/visual-diff.mjs --compose           composed icons against the variants SF
+//                                                    Symbols draws by hand, such as a folder
+//                                                    with a plus badge against folder.badge.plus
 //
 // For --baseline, extract a published version inside this package so it can resolve
 // react, for example:
@@ -28,6 +31,7 @@ const XMLNS = "http://www.w3.org/2000/svg";
 const args = process.argv.slice(2);
 const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 const baselineDir = option("--baseline");
+const compose = args.includes("--compose");
 const sheetFile = option("--sheet");
 const sheetLimit = Number(option("--limit") ?? 60);
 const onlyFile = option("--only");
@@ -134,6 +138,48 @@ async function baselineComparisons(dir) {
   }));
 }
 
+// Pairs a hand-drawn variant with the same thing composed from its parts.
+async function composeComparisons() {
+  const icons = await import("symbols-react");
+  const { symbols } = await import("symbols-react/metadata");
+  const byName = new Map(symbols.map((symbol) => [symbol.name, symbol]));
+  const icon = (name) => {
+    const symbol = byName.get(name);
+    // Restricted symbols take no composition props, so there is nothing to compare.
+    return symbol && !symbol.notice ? icons[symbol.component] : undefined;
+  };
+  const source = (name) => async () => fs.readFile(path.join(packageRoot, "svg/sf", `${byName.get(name).sameAs ?? name}.svg`), "utf8");
+  const render = (component, props) => renderToStaticMarkup(createElement(component, props));
+
+  const comparisons = [];
+  for (const { name, custom } of symbols) {
+    if (custom) continue;
+    let match;
+    if ((match = name.match(/^(.+)\.badge\.(plus|minus|checkmark|xmark|questionmark|exclamationmark)$/))) {
+      const [base, glyph] = [icon(match[1]), icon(match[2])];
+      // SF Symbols picks a corner per symbol, so compare against the closest of the four.
+      if (base && glyph) {
+        comparisons.push({
+          name,
+          kind: "badge",
+          before: source(name),
+          after: async () => ["top-left", "top-right", "bottom-left", "bottom-right"].map((badgePosition) => render(base, { badge: glyph, badgePosition })),
+        });
+      }
+    } else if ((match = name.match(/^(.+)\.slash$/))) {
+      const base = icon(match[1]);
+      if (base) comparisons.push({ name, kind: "slash", before: source(name), after: async () => render(base, { slash: true }) });
+    } else if ((match = name.match(/^(.+)\.(circle|square|rectangle|shield|seal|diamond|hexagon|octagon|app|bubble|capsule)(\.fill)?$/))) {
+      // SF Symbols encloses the filled drawing of a symbol when it has one.
+      const [inner, container] = [icon(`${match[1]}.fill`) ?? icon(match[1]), icon(match[2] + (match[3] ?? ""))];
+      if (inner && container && byName.get(match[2]).container) {
+        comparisons.push({ name, kind: "contains", before: source(name), after: async () => render(container, { contains: inner }) });
+      }
+    }
+  }
+  return comparisons;
+}
+
 async function writeSheet(file, entries) {
   const cell = 96;
   const columns = 10;
@@ -162,19 +208,26 @@ async function writeSheet(file, entries) {
     .toFile(file);
 }
 
-let comparisons = baselineDir ? await baselineComparisons(baselineDir) : await sourceComparisons();
+let comparisons = compose ? await composeComparisons() : baselineDir ? await baselineComparisons(baselineDir) : await sourceComparisons();
+const aligned = compose || Boolean(baselineDir);
 if (onlyFile) {
   const only = new Set((await fs.readFile(onlyFile, "utf8")).split("\n").filter(Boolean));
   comparisons = comparisons.filter((comparison) => only.has(comparison.name));
 }
 
 const results = await mapConcurrent(comparisons, async (comparison) => {
-  const [beforeSvg, afterSvg] = await Promise.all([comparison.before(), comparison.after()]);
-  if (!afterSvg) return { name: comparison.name, score: 0, sizeDelta: 0, missing: true, beforeSvg };
+  const [beforeSvg, afterSvgs] = await Promise.all([comparison.before(), comparison.after()]);
+  if (!afterSvgs) return { name: comparison.name, score: 0, sizeDelta: 0, missing: true, beforeSvg };
   const before = await rasterise(beforeSvg);
-  // Against a source SVG the canvas is the same, so compare on the same pixel grid.
-  const after = await rasterise(afterSvg, baselineDir ? undefined : { width: before.width, height: before.height });
-  return { name: comparison.name, ...overlap(before, after, Boolean(baselineDir)), beforeSvg, afterSvg };
+  // A comparison may offer several candidates. Keep the closest.
+  let best;
+  for (const afterSvg of [afterSvgs].flat()) {
+    // Against a source SVG the canvas is the same, so compare on the same pixel grid.
+    const after = await rasterise(afterSvg, aligned ? undefined : { width: before.width, height: before.height });
+    const result = { name: comparison.name, kind: comparison.kind, ...overlap(before, after, aligned), beforeSvg, afterSvg };
+    if (!best || result.score > best.score) best = result;
+  }
+  return best;
 });
 
 results.sort((a, b) => a.score - b.score);
@@ -182,7 +235,13 @@ const scores = results.map((result) => result.score);
 const count = (predicate) => results.filter(predicate).length;
 const percentile = (p) => scores[Math.min(scores.length - 1, Math.floor(scores.length * p))];
 
-console.log(`${baselineDir ? `against ${baselineDir}` : "against source SVGs"}: ${results.length} icons compared`);
+console.log(`${compose ? "composed against hand-drawn variants" : baselineDir ? `against ${baselineDir}` : "against source SVGs"}: ${results.length} icons compared`);
+if (compose) {
+  for (const kind of ["badge", "slash", "contains"]) {
+    const ofKind = results.filter((result) => result.kind === kind).map((result) => result.score);
+    console.log(`  ${kind.padEnd(8)} ${String(ofKind.length).padStart(4)} pairs  median overlap ${ofKind[Math.floor(ofKind.length / 2)].toFixed(3)}  worst ${ofKind[0].toFixed(3)}`);
+  }
+}
 console.log(`  overlap  min ${scores[0].toFixed(4)}  1% ${percentile(0.01).toFixed(4)}  median ${percentile(0.5).toFixed(4)}`);
 console.log(`  missing ${count((r) => r.missing)}  below 0.99: ${count((r) => r.score < 0.99)}  below 0.95: ${count((r) => r.score < 0.95)}  below 0.80: ${count((r) => r.score < 0.8)}`);
 console.log(`  size differs by more than 0.25 units: ${count((r) => r.sizeDelta > 0.25)}`);
@@ -191,7 +250,7 @@ for (const result of results.slice(0, 25)) {
 }
 
 if (reportFile) {
-  const report = results.map(({ name, score, sizeDelta, missing }) => ({ name, score, sizeDelta, ...(missing && { missing }) }));
+  const report = results.map(({ name, kind, score, sizeDelta, missing }) => ({ name, ...(kind && { kind }), score, sizeDelta, ...(missing && { missing }) }));
   await fs.writeFile(reportFile, JSON.stringify(report, null, 1));
   console.log(`  wrote ${reportFile}`);
 }
@@ -202,4 +261,4 @@ if (sheetFile) {
 }
 
 // Source SVGs must match closely. An older release is informational: artwork gets redrawn.
-if (!baselineDir && scores[0] < 0.98) process.exitCode = 1;
+if (!aligned && scores[0] < 0.98) process.exitCode = 1;

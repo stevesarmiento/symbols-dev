@@ -17,6 +17,8 @@ export interface SymbolMetadata {
   notice?: string;
   /** True for icons that aren't part of SF Symbols, such as brand logos. */
   custom?: true;
+  /** True when another symbol can be placed inside this one with `contains`. */
+  container?: true;
 }
 
 export declare const symbols: readonly SymbolMetadata[];

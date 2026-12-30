@@ -15,6 +15,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+// React reports problems such as unknown attributes and missing keys through console.error.
+const reactWarnings = [];
+console.error = (...args) => reactWarnings.push(args.map(String).join(" "));
+
 const icons = await import("symbols-react");
 const { symbols, categories } = await import("symbols-react/metadata");
 const { IconFolderBadgePlus } = await import("symbols-react/icons/folder.badge.plus");
@@ -59,6 +63,39 @@ assert.equal(
   renderToStaticMarkup(createElement(custom)),
   '<svg viewBox="0 0 20 10" fill="currentColor" width="1em" height="0.5em" aria-hidden="true"><path d="M0 0H20V10H0Z"></path><path d="M5 2H15V8H5Z" fill-rule="evenodd"></path></svg>',
 );
+
+// Composition.
+const compose = (component, props) => renderToStaticMarkup(createElement(component, props));
+const plainFolder = render({});
+
+const badged = compose(icons.IconFolder, { badge: icons.IconPlus });
+assert.match(badged, /^<svg viewBox="0 0 26\.34 19\.62" fill="currentColor" width="1\.317em" height="0\.981em" aria-hidden="true"><mask id="[^"]+" fill="#fff" stroke="none">/, "a badge widens the box to fit");
+assert.match(badged, /<circle cx="21\.38" cy="14\.66" r="6\.29" fill="#000"><\/circle><circle cx="21\.38" cy="14\.66" r="4\.96" fill="#fff"><\/circle><g transform="[^"]+" fill="#000" stroke="#000"/, "the glyph is cut out of a filled circle");
+assert.match(badged, /<rect x="0" y="0" width="26\.34" height="19\.62" stroke="none" mask="url\(#[^)]+\)"><\/rect><\/svg>$/);
+assert.match(compose(icons.IconFolder, { badge: icons.IconPlus, badgePosition: "top-left" }), /<circle cx="0\.79" cy="3\.22"/);
+assert.match(compose(icons.IconFolder, { badge: true }), /r="4\.72" fill="#000"><\/circle><circle [^>]*r="3\.39" fill="#fff"><\/circle><\/mask>/, "true gives a dot");
+assert.match(compose(icons.IconFolder, { badge: icons.IconPlusCircleFill }), /r="6\.29" fill="#000"><\/circle><g transform="[^"]+" fill="#fff">/, "a circle symbol is used as drawn");
+
+const slashed = compose(icons.IconBell, { slash: true });
+assert.match(slashed, /stroke="#000" stroke-width="4\.16" stroke-linecap="round"><\/path><path d="([^"]+)" fill="none" stroke="#fff" stroke-width="1\.5"/);
+
+assert.match(compose(icons.IconCircle, { contains: icons.IconHeart }), /<g transform="translate\([\d. ]+\) scale\(0\.\d+\)" fill="#fff" stroke="#fff"/, "drawn inside an outline");
+assert.match(compose(icons.IconCircleFill, { contains: icons.IconHeartFill }), /<g transform="translate\([\d. ]+\) scale\(0\.\d+\)" fill="#000"><path/, "cut out of a filled container, and not thickened");
+
+// Props that don't apply are dropped, never passed on to the <svg>.
+assert.equal(compose(icons.IconFolder, { badge: false, slash: false, badgePosition: "top-left" }), plainFolder);
+assert.equal(compose(icons.IconHeart, { contains: icons.IconFolder }), compose(icons.IconHeart, {}), "a symbol without an opening ignores contains");
+assert.equal(compose(icons.IconCircle, { contains: icons.IconIphone }), compose(icons.IconCircle, {}), "and a container ignores a restricted symbol");
+assert.equal(compose(icons.IconIphone, { slash: true, badge: icons.IconPlus }), compose(icons.IconIphone, {}), "restricted symbols stay as drawn");
+assert.equal(compose(icons.IconFolder, { badge: icons.IconIphone }), plainFolder, "and can't be used as a badge");
+assert.match(compose(icons.IconFolder, { slash: true, className: "size-4", fill: "red", "aria-label": "Hidden" }), /^<svg viewBox="[^"]+" class="size-4" fill="red" aria-label="Hidden" width=/, "svg props still apply");
+
+// Metadata marks the containers, and each one has an opening.
+for (const symbol of symbols.filter((entry) => entry.container)) {
+  assert.notEqual(compose(icons[symbol.component], { contains: icons.IconHeart }), compose(icons[symbol.component], {}), `${symbol.name} takes contents`);
+}
+
+assert.deepEqual(reactWarnings, [], "React warned while rendering");
 
 // Types resolve through the exports map.
 const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");

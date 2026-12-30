@@ -148,6 +148,15 @@ function renderBody(paths) {
   return paths.length === 1 && typeof paths[0] === "string" ? entries[0] : `[${entries.join(", ")}]`;
 }
 
+// The fifth createIcon argument and the declared type that goes with it.
+function traitsOf(symbol, containers) {
+  // A symbol with a usage notice must be shown as drawn, so it takes no composition props.
+  if (symbol.notice) return { extra: ", false", type: "IconComponent" };
+  const opening = containers[symbol.name];
+  if (opening) return { extra: `, ${JSON.stringify(opening)}`, type: "ContainerIcon" };
+  return { extra: "", type: "ComposableIcon" };
+}
+
 function docComment(symbol, byName) {
   const lines = [`\`${symbol.name}\`${symbol.since ? ` · SF Symbols ${symbol.since}` : ""}`];
   if (symbol.notice) lines.push("", symbol.notice);
@@ -204,6 +213,13 @@ function assertUnique(symbols, key, describe) {
 async function main() {
   const symbols = await loadSymbols();
   const byName = new Map(symbols.map((symbol) => [symbol.name, symbol]));
+  const containers = JSON.parse(await fs.readFile(path.join(packageRoot, "svg/containers.json"), "utf8"));
+  for (const name of Object.keys(containers)) {
+    if (!byName.has(name)) throw new Error(`svg/containers.json: no symbol "${name}"`);
+    if (byName.get(name).sameAs) throw new Error(`svg/containers.json: "${name}" is a duplicate of ${byName.get(name).sameAs}; measure that one`);
+  }
+  // A duplicate takes the traits of the artwork it points at.
+  for (const symbol of symbols) symbol.traits = traitsOf(symbol.sameAs ? { ...byName.get(symbol.sameAs), notice: symbol.notice } : symbol, containers);
 
   assertUnique(symbols, (symbol) => symbol.name, "duplicate symbol name");
   assertUnique(symbols, (symbol) => symbol.component, "duplicate component name");
@@ -228,7 +244,7 @@ async function main() {
 
   for (const symbol of symbols) {
     const doc = docComment(symbol, byName);
-    const declaration = `import type { IconComponent } from "../types.js";\n${doc}\nexport declare const ${symbol.component}: IconComponent;\n`;
+    const declaration = `import type { ${symbol.traits.type} } from "../types.js";\n${doc}\nexport declare const ${symbol.component}: ${symbol.traits.type};\n`;
     write(`icons/${symbol.name}.d.ts`, declaration);
 
     if (symbol.sameAs) {
@@ -245,7 +261,7 @@ async function main() {
     pathBytes += body.length;
     write(
       `icons/${symbol.name}.js`,
-      `import { createIcon } from "../create-icon.js";\nexport const ${symbol.component} = /*#__PURE__*/ createIcon(${JSON.stringify(symbol.name)}, ${width}, ${height}, ${body});\n`,
+      `import { createIcon } from "../create-icon.js";\nexport const ${symbol.component} = /*#__PURE__*/ createIcon(${JSON.stringify(symbol.name)}, ${width}, ${height}, ${body}${symbol.traits.extra});\n`,
     );
   }
 
@@ -264,13 +280,13 @@ async function main() {
   write(
     "index.d.ts",
     [
-      `import type { IconComponent } from "./types.js";`,
-      `export type { IconComponent, IconPath, IconProps } from "./types.js";`,
+      `import type { ComposableIcon, ContainerIcon, IconComponent } from "./types.js";`,
+      `export type { BadgePosition, ComposableIcon, CompositionProps, ContainerIcon, ContainerProps, IconComponent, IconOpening, IconPath, IconProps } from "./types.js";`,
       "",
-      ...symbols.map((symbol) => `${docComment(symbol, byName)}\nexport declare const ${symbol.component}: IconComponent;`),
+      ...symbols.map((symbol) => `${docComment(symbol, byName)}\nexport declare const ${symbol.component}: ${symbol.traits.type};`),
       ...legacy.map(
         ({ component, target }) =>
-          `/**\n * \`${target.name}\`\n *\n * @deprecated Use ${target.component}.\n */\nexport declare const ${component}: IconComponent;`,
+          `/**\n * \`${target.name}\`\n *\n * @deprecated Use ${target.component}.\n */\nexport declare const ${component}: ${target.traits.type};`,
       ),
       "",
     ].join("\n"),
@@ -286,6 +302,7 @@ async function main() {
     ...(symbol.sameAs && { sameAs: symbol.sameAs }),
     ...(symbol.notice && { notice: symbol.notice }),
     ...(symbol.custom && { custom: true }),
+    ...(symbol.traits.type === "ContainerIcon" && { container: true }),
   }));
   const categories = Array.from(new Set(symbols.flatMap((symbol) => symbol.categories))).sort();
   write(
