@@ -1,0 +1,16 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconQuestionmarkAppFillAr = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "18.00229",
+  height: props.height || "17.98982",
+  viewBox: "0 0 18.00229 17.98982",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M5.31397 17.98982C3.60229 17.98982 2.25993 17.4948 1.37747 16.61235C0.47463 15.72197 0 14.38527 0 12.67585V5.31397C0 3.60456 0.4769 2.26558 1.37747 1.37748C2.25539 0.49729 3.60229 0 5.31397 0H12.6883C14.39999 0 15.72423 0.48483 16.61461 1.37748C17.52765 2.26785 18.00228 3.60456 18.00228 5.31397V12.67585C18.00228 14.38527 17.52538 15.72424 16.61461 16.61235C15.7367 17.49254 14.39999 17.98982 12.6883 17.98982ZM9.18351 11.07528C9.70449 11.07528 9.99217 10.80797 9.99217 10.27454V10.15324C9.99217 9.15871 9.44396 8.62743 8.73365 8.12557C7.84551 7.50137 7.42753 7.17735 7.42753 6.49427C7.42753 5.72958 8.02457 5.2141 8.9298 5.2141C9.59718 5.2141 10.12404 5.53939 10.48302 6.12966L10.65856 6.37657C10.84428 6.60765 11.06061 6.77868 11.40379 6.77868C11.73905 6.77868 12.10826 6.53403 12.10826 6.08213C12.10826 5.90202 12.06749 5.74345 12.01199 5.58035C11.7345 4.64801 10.60175 3.84255 8.86183 3.84255C7.15249 3.84255 5.65279 4.73292 5.65279 6.41611C5.65279 7.61906 6.35731 8.21264 7.33833 8.85157C8.03391 9.31605 8.36693 9.66949 8.36693 10.23366V10.35835C8.36693 10.75702 8.67273 11.07528 9.18351 11.07528ZM9.20617 14.08047C9.78156 14.08047 10.29239 13.61607 10.29239 13.03502C10.29239 12.4517 9.79175 11.97938 9.20617 11.97938C8.61038 11.97938 8.10975 12.44151 8.10975 13.03502C8.10975 13.62626 8.62058 14.08047 9.20617 14.08047Z"
+})));
+IconQuestionmarkAppFillAr.displayName = 'IconQuestionmarkAppFillAr';

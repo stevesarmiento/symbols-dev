@@ -1,0 +1,16 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const Icon30SquareFillAr = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "17.97179",
+  height: props.height || "17.98198",
+  viewBox: "0 0 17.97179 17.98198",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M3.06408 17.98198C1.02741 17.98198 0 16.96476 0 14.95074V3.03352C0 1.01724 1.02741 0 3.06408 0H14.90769C16.95456 0 17.97178 1.02177 17.97178 3.03352V14.95074C17.97178 16.96022 16.95456 17.98198 14.90769 17.98198ZM6.06962 13.14283C6.34373 13.14283 6.68575 12.9718 6.63479 12.44629L6.07624 7.93036C6.36512 8.19443 6.64837 8.29077 7.00754 8.29077C7.58421 8.29077 8.07584 7.99617 8.20721 7.41381C8.34878 7.95194 8.91287 8.29077 9.53603 8.29077C11.0245 8.29077 11.46286 6.69808 11.28729 5.28657C11.25445 5 11.08796 4.76782 10.77308 4.76782C10.55448 4.76782 10.27134 4.90262 10.27361 5.30922C10.30649 6.21787 10.15919 6.91806 9.49072 6.91806C8.84495 6.91806 8.65119 6.32782 8.65119 5.66389V5.30695C8.65119 5 8.4462 4.76782 8.13133 4.76782C7.81419 4.76782 7.61374 4.98981 7.61374 5.30695V5.64916C7.61374 6.49547 7.33164 6.91806 6.81047 6.91806C6.38561 6.91806 6.1137 6.61669 5.9834 6.20317C5.90748 5.97884 5.81799 5.6582 5.77152 5.28884C5.7466 5.04304 5.53708 4.76782 5.20409 4.76782C4.95603 4.76782 4.55624 4.92755 4.62419 5.51648L5.45688 12.50632C5.50219 12.905 5.68341 13.14283 6.06962 13.14283ZM12.9944 10.04103C13.55737 10.04103 14.04443 9.5517 14.04443 8.98081C14.04443 8.46314 13.63099 7.93078 12.9944 7.93078C12.3952 7.93078 11.94438 8.40426 11.94438 8.98081C11.94438 9.67401 12.5175 10.04103 12.9944 10.04103Z"
+})));
+Icon30SquareFillAr.displayName = 'Icon30SquareFillAr';

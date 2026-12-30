@@ -1,0 +1,18 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconTextformatSuperscriptPa = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "21.23613",
+  height: props.height || "16.25479",
+  viewBox: "0 0 21.23613 16.25479",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M20.526 8.16623C20.95525 8.16623 21.23612 7.88082 21.23612 7.4663V0.79621C21.23612 0.29789 20.94279 0 20.46258 0C20.03787 0 19.81815 0.17216 19.53612 0.36585L17.97724 1.43075C17.69975 1.62782 17.58311 1.79431 17.58311 2.00611C17.58311 2.33002 17.82321 2.57466 18.12561 2.57466C18.32834 2.57466 18.44953 2.52143 18.64206 2.38213L19.78304 1.62413H19.80569V7.4663C19.80569 7.88082 20.09902 8.16623 20.526 8.16623Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M0.89811 3.51831H14.75466C15.29603 3.51831 15.66297 3.20005 15.66297 2.73231C15.66297 2.23398 15.30622 1.92592 14.75466 1.92592H0.89811C0.35675 1.92592 0 2.23398 0 2.73231C0 3.20005 0.36695 3.51831 0.89811 3.51831ZM11.72312 9.67992C12.29971 8.37718 12.635 6.93167 12.635 5.04211V2.73231H10.96334V4.93793C10.96334 6.28951 10.82059 7.10531 10.47845 8.23703L11.72312 9.67992ZM11.50124 16.25479C11.95653 16.25479 12.33594 15.95692 12.33594 15.41783V12.29675C12.33594 7.61625 9.34097 5.66308 6.32304 5.66308C3.74367 5.66308 1.71034 7.16178 1.71034 9.50097C1.71034 11.82543 3.74367 13.32413 6.32304 13.32413C8.80499 13.32413 10.66848 12.035 11.3641 10.19978L10.45807 10.70149C10.61782 11.49334 10.66428 12.12434 10.66428 12.68858V15.41783C10.66428 15.95692 11.03123 16.25479 11.50124 16.25479ZM6.31285 11.75666C4.42433 11.75666 3.37407 10.78233 3.37407 9.50097C3.37407 8.20715 4.42433 7.23282 6.31285 7.23282C8.00873 7.23282 9.26178 7.91932 10.07977 9.50097C9.26178 11.06789 8.00873 11.75666 6.31285 11.75666Z"
+})));
+IconTextformatSuperscriptPa.displayName = 'IconTextformatSuperscriptPa';

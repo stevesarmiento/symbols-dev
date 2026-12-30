@@ -1,0 +1,16 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconDigitalcrownHorizontal = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "19.73647",
+  height: props.height || "14.4405",
+  viewBox: "0 0 19.73647 14.4405",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M9.87333 9.49809C15.78985 9.49809 19.73646 7.60187 19.73646 4.74508C19.73646 1.89622 15.78985 0 9.87333 0C3.94435 0 0 1.89622 0 4.74508C0 7.60187 3.94435 9.49809 9.87333 9.49809ZM9.87333 7.93062C4.89684 7.93062 1.56974 6.64257 1.56974 4.74508C1.56974 2.85553 4.89684 1.56974 9.87333 1.56974C14.84189 1.56974 18.16673 2.85553 18.16673 4.74508C18.16673 6.64257 14.84189 7.93062 9.87333 7.93062ZM9.87333 14.4405C16.0186 14.4405 19.73646 12.72547 19.73646 8.63278V4.74508H18.16673V8.63278C18.16673 11.73901 15.02761 12.86849 9.87333 12.86849C4.70658 12.86849 1.56974 11.73901 1.56974 8.63278V4.74508H0V8.63278C0 12.72547 3.72012 14.4405 9.87333 14.4405ZM4.15934 9.79961V7.96889H2.87724V9.79961C2.87724 10.15298 3.16492 10.44065 3.52056 10.44065C3.87166 10.44065 4.15934 10.15298 4.15934 9.79961ZM7.14996 10.468V8.63728H5.86787V10.468C5.86787 10.8089 6.15555 11.09658 6.51119 11.09658C6.86229 11.09658 7.14996 10.8089 7.14996 10.468ZM10.3898 10.71722V8.8865H9.10771V10.71722C9.10771 11.05812 9.39538 11.3458 9.75103 11.3458C10.10213 11.3458 10.3898 11.05812 10.3898 10.71722ZM13.62965 10.468V8.63728H12.34755V10.468C12.34755 10.8089 12.63523 11.09658 12.99086 11.09658C13.34196 11.09658 13.62965 10.8089 13.62965 10.468ZM16.62026 9.79961V7.96889H15.33817V9.79961C15.33817 10.15298 15.62585 10.44065 15.98149 10.44065C16.33258 10.44065 16.62026 10.15298 16.62026 9.79961Z"
+})));
+IconDigitalcrownHorizontal.displayName = 'IconDigitalcrownHorizontal';

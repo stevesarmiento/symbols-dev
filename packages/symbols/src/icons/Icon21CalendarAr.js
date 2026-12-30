@@ -1,0 +1,18 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const Icon21CalendarAr = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "19.46159",
+  height: props.height || "17.98198",
+  viewBox: "0 0 19.46159 17.98198",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M3.06408 17.98198H16.3975C18.44663 17.98198 19.46158 16.96022 19.46158 14.94847V3.03126C19.46158 1.02178 18.44663 0 16.3975 0H3.06408C1.02741 0 0 1.01724 0 3.03126V14.94847C0 16.96476 1.02741 17.98198 3.06408 17.98198ZM2.92367 16.40205C2.05125 16.40205 1.56974 15.94092 1.56974 15.03793V5.8375C1.56974 4.93451 2.05125 4.47111 2.92367 4.47111H16.52773C17.39107 4.47111 17.89185 4.93451 17.89185 5.8375V15.03793C17.89185 15.94092 17.39107 16.40205 16.52773 16.40205H2.92367Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M6.98154 14.49103C7.30322 14.49103 7.58409 14.27243 7.53086 13.80014L6.9485 9.06892C6.98593 9.13357 7.02108 9.17553 7.05966 9.21749C7.50824 9.57547 8.01122 9.742 8.62296 9.742C10.29726 9.742 10.91012 8.37019 10.95996 6.9711C10.95996 6.61546 10.80366 6.35836 10.43783 6.35836C10.12069 6.35836 9.94627 6.57016 9.90551 6.87938C9.86247 7.77217 9.39911 8.4078 8.45874 8.4078C8.03503 8.4078 7.65097 8.27184 7.34733 8.02258C7.01993 7.76314 6.80693 7.35639 6.69817 6.8488C6.66079 6.62339 6.50676 6.35836 6.14885 6.35836C5.73545 6.35836 5.54631 6.66077 5.59161 7.07417L6.39145 13.8681C6.43449 14.22939 6.61344 14.49103 6.98154 14.49103ZM13.22674 14.4933C13.62429 14.4933 13.82928 14.21808 13.78625 13.80241L13.04532 6.97337C13.01021 6.62566 12.84144 6.36063 12.45296 6.36063C12.05768 6.36063 11.85834 6.64831 11.90592 7.06625L12.64911 13.87037C12.68422 14.22035 12.89828 14.4933 13.22674 14.4933Z"
+})));
+Icon21CalendarAr.displayName = 'Icon21CalendarAr';

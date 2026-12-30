@@ -1,0 +1,18 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconPersonCropCircleFillBadgeExclamationmark = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "24.95307",
+  height: props.height || "21.3587",
+  viewBox: "0 0 24.95307 21.3587",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M14.98672 19.90773C13.60219 19.90773 12.28252 19.62317 11.08315 19.10951C11.40796 18.72675 11.68866 18.30571 11.91669 17.85489C12.89037 18.23206 13.94014 18.43426 14.98672 18.43426C17.231 18.43426 19.4955 17.50638 20.98966 15.91819C19.92594 14.24612 17.60698 13.27863 14.98672 13.27863C14.07551 13.27863 13.20738 13.39416 12.41761 13.61329C11.75714 10.84735 9.24743 8.76353 6.29589 8.76353C5.88398 8.76353 5.4809 8.80386 5.09039 8.88073C5.62772 3.89685 9.8631 0 14.98672 0C20.48303 0 24.95304 4.46775 24.95304 9.95387C24.95304 15.43999 20.48303 19.90773 14.98672 19.90773ZM14.98672 11.62471C16.86605 11.64509 18.33983 10.0399 18.33983 7.94081C18.33983 5.96633 16.86152 4.33169 14.98672 4.33169C13.1244 4.33169 11.63362 5.96633 11.64608 7.94081C11.64608 10.0399 13.1074 11.60433 14.98672 11.62471Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M6.29589 20.0233C3.57605 20.0233 1.3252 17.7951 1.3252 15.05715C1.3252 12.33733 3.57605 10.09894 6.29589 10.09894C9.01344 10.09894 11.25183 12.33733 11.25183 15.05715C11.25183 17.77472 8.9806 20.0233 6.29589 20.0233ZM6.29589 15.90112C6.63002 15.90112 6.87581 15.66551 6.88601 15.33475L6.96643 12.54455C6.96643 12.1481 6.70025 11.86946 6.29589 11.86946C5.88925 11.86946 5.6106 12.1481 5.6208 12.54455L5.70122 15.33475C5.71141 15.66551 5.94701 15.90112 6.29589 15.90112ZM6.29135 18.22781C6.74217 18.22781 7.11484 17.85513 7.11711 17.40204C7.11938 16.96368 6.74444 16.57854 6.29135 16.57854C5.84052 16.57854 5.46784 16.95122 5.46784 17.40204C5.46784 17.85513 5.83825 18.22781 6.29135 18.22781Z"
+})));
+IconPersonCropCircleFillBadgeExclamationmark.displayName = 'IconPersonCropCircleFillBadgeExclamationmark';

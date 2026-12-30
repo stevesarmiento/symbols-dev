@@ -1,0 +1,20 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconPointerArrowClickBadgeClock = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "21.29755",
+  height: props.height || "24.16256",
+  viewBox: "0 0 21.29755 24.16256",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M12.5777 5.85516C12.53619 5.26085 12.41059 4.68818 12.21284 4.14908C17.25229 4.6086 21.29754 8.91732 21.29754 14.06242C21.29754 14.64227 20.90567 14.94015 20.51154 14.94015C20.07663 14.94015 19.6338 14.65247 19.6338 14.06242C19.6338 9.88144 16.58468 6.45481 12.5777 5.85516ZM1.37736 14.06242C1.37736 12.92822 1.57295 11.83467 1.93178 10.81403C2.35123 11.21823 2.82629 11.56525 3.34404 11.84214C3.15164 12.54802 3.04901 13.29243 3.04901 14.06242C3.04901 17.1925 4.76985 19.91247 7.2248 21.27302C8.34829 21.94122 7.51249 23.30597 6.48411 22.7193C3.53083 21.10053 1.37736 17.80181 1.37736 14.06242Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M15.70281 23.97678C15.26106 24.16254 14.75136 23.95185 14.58825 23.53276L13.1314 19.92917L11.64058 21.41887C11.39706 21.66239 10.94965 21.54232 10.95985 21.16288L11.04473 13.37364C11.05492 13.00439 11.43325 12.8594 11.67451 13.11539L17.01005 18.60288C17.28189 18.87699 17.09839 19.23039 16.73368 19.24851L14.62428 19.33454L16.15475 22.88487C16.33032 23.31415 16.1321 23.80121 15.70281 23.97678Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M6.30154 11.24729C3.57379 11.24729 1.3354 9.02136 1.3354 6.29134C1.3354 3.57378 3.57379 1.33539 6.30154 1.33539C9.02137 1.33539 11.25749 3.57151 11.25749 6.29134C11.25749 9.00097 8.98853 11.24729 6.30154 11.24729ZM3.98377 7.05595H6.34458C6.69117 7.05595 6.94717 6.78751 6.94717 6.4511V3.40714C6.94717 3.08319 6.68326 2.81928 6.34458 2.81928C6.01271 2.81928 5.74653 3.08319 5.74653 3.40714V5.85305H3.98377C3.64736 5.85305 3.37099 6.11923 3.37099 6.4511C3.37099 6.77958 3.64736 7.05595 3.98377 7.05595Z"
+})));
+IconPointerArrowClickBadgeClock.displayName = 'IconPointerArrowClickBadgeClock';

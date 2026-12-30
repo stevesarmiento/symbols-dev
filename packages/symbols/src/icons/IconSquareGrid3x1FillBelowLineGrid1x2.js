@@ -1,0 +1,30 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconSquareGrid3x1FillBelowLineGrid1x2 = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "21.05633",
+  height: props.height || "20.45217",
+  viewBox: "0 0 21.05633 20.45217",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M17.02348 20.45217H19.14887C20.34047 20.45217 20.93402 19.86204 20.93402 18.62625V16.5824C20.93402 15.34661 20.34047 14.75422 19.14887 14.75422H17.02348C15.82961 14.75422 15.23606 15.34661 15.23606 16.5824V18.62625C15.23606 19.86204 15.82961 20.45217 17.02348 20.45217Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M9.47227 20.45217H11.59539C12.78926 20.45217 13.38054 19.86204 13.38054 18.62625V16.5824C13.38054 15.34661 12.78926 14.75422 11.59539 14.75422H9.47227C8.27841 14.75422 7.68485 15.34661 7.68485 16.5824V18.62625C7.68485 19.86204 8.27841 20.45217 9.47227 20.45217Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M1.91879 20.45217H4.04192C5.23805 20.45217 5.82933 19.86204 5.82933 18.62625V16.5824C5.82933 15.34661 5.23805 14.75422 4.04192 14.75422H1.91879C0.7272 14.75422 0.13365 15.34661 0.13365 16.5824V18.62625C0.13365 19.86204 0.7272 20.45217 1.91879 20.45217Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M0.68182 12.68905H20.3745C20.7709 12.68905 21.05631 12.37871 21.05631 11.95401C21.05631 11.5191 20.7709 11.21104 20.3745 11.21104H0.68182C0.27749 11.21104 0 11.5191 0 11.95401C0 12.37871 0.27749 12.68905 0.68182 12.68905Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M17.0144 9.24113H19.13979C20.33366 9.24113 20.9272 8.65101 20.9272 7.41522V5.37137C20.9272 4.13558 20.33366 3.54545 19.13979 3.54545H17.0144C15.82281 3.54545 15.22925 4.13558 15.22925 5.37137V7.41522C15.22925 8.65101 15.82281 9.24113 17.0144 9.24113Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M9.46319 9.24113H11.58632C12.78018 9.24113 13.37146 8.65101 13.37146 7.41522V5.37137C13.37146 4.13558 12.78018 3.54545 11.58632 3.54545H9.46319C8.26933 3.54545 7.66559 4.13558 7.66559 5.37137V7.41522C7.66559 8.65101 8.26933 9.24113 9.46319 9.24113Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M1.90972 9.24113H4.03284C5.22671 9.24113 5.82025 8.65101 5.82025 7.41522V5.37137C5.82025 4.13558 5.22671 3.54545 4.03284 3.54545H1.90972C0.71585 3.54545 0.11438 4.13558 0.11438 5.37137V7.41522C0.11438 8.65101 0.71585 9.24113 1.90972 9.24113Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M0.68182 1.47801H20.3745C20.7709 1.47801 21.05631 1.16769 21.05631 0.73278C21.05631 0.3058 20.7709 0 20.3745 0H0.68182C0.27749 0 0 0.3058 0 0.73278C0 1.16769 0.27749 1.47801 0.68182 1.47801Z"
+})));
+IconSquareGrid3x1FillBelowLineGrid1x2.displayName = 'IconSquareGrid3x1FillBelowLineGrid1x2';

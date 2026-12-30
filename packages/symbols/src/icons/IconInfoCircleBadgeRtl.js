@@ -1,0 +1,20 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconInfoCircleBadgeRtl = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "22.25789",
+  height: props.height || "21.4187",
+  viewBox: "0 0 22.25789 21.4187",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M12.29156 21.41878C6.80317 21.41878 2.3377 16.96576 2.3377 11.46492C2.3377 10.59741 2.44876 9.75596 2.65738 8.95393C3.1489 9.1941 3.68772 9.35118 4.25529 9.40662C4.08803 10.06468 3.99916 10.7543 3.99916 11.46492C3.99916 16.05292 7.70356 19.76523 12.29156 19.76523C16.88183 19.76523 20.59415 16.05292 20.59415 11.46492C20.59415 6.87691 16.88183 3.1646 12.29156 3.1646C11.2465 3.1646 10.24728 3.35721 9.32725 3.7089C9.20568 3.15898 8.98675 2.64426 8.68996 2.18362C9.80737 1.74929 11.0221 1.51106 12.29156 1.51106C17.7924 1.51106 22.25788 5.96407 22.25788 11.46492C22.25788 16.96576 17.7924 21.41878 12.29156 21.41878Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M10.07806 16.81058C9.68165 16.81058 9.36339 16.52063 9.36339 16.1163C9.36339 15.73236 9.68165 15.43222 10.07806 15.43222H11.79893V11.08621H10.24228C9.84134 11.08621 9.52761 10.79626 9.52761 10.39194C9.52761 10.01591 9.84134 9.71577 10.24228 9.71577H12.59286C13.08325 9.71577 13.35055 10.05668 13.35055 10.58558V15.43222H14.97743C15.37611 15.43222 15.6819 15.73236 15.6819 16.1163C15.6819 16.52063 15.37611 16.81058 14.97743 16.81058ZM12.21002 8.21008C11.47495 8.21008 10.87578 7.61546 10.87578 6.88037C10.87578 6.1351 11.47495 5.54613 12.21002 5.54613C12.95303 5.54613 13.53408 6.1351 13.53408 6.88037C13.53408 7.61546 12.95303 8.21008 12.21002 8.21008Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M4.71443 8.09355C6.56649 8.09355 8.10365 6.57677 8.10365 4.71452C8.10365 2.85226 6.56649 1.33549 4.71443 1.33549C2.8601 1.33549 1.3354 2.85226 1.3354 4.71452C1.3354 6.57677 2.8601 8.09355 4.71443 8.09355Z"
+})));
+IconInfoCircleBadgeRtl.displayName = 'IconInfoCircleBadgeRtl';
