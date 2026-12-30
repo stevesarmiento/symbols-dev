@@ -9,7 +9,7 @@ import NpmButton from "@/components/NpmButton";
 
 export function HomeNavBar() {
   return (
-    <nav className="sticky top-0 z-50 mx-auto min-w-lg pt-12 pb-2">
+    <nav className="sticky top-0 z-50 w-full px-6 pt-6 pb-2 md:px-8">
       <div
         className="absolute inset-x-0 top-0 -z-10 h-full opacity-70 [-webkit-mask-image:linear-gradient(to_bottom,black_60%,transparent_100%)] [mask-image:linear-gradient(to_bottom,black_30%,transparent_100%)]"
         style={{
@@ -63,8 +63,11 @@ export function HomeNavBar() {
           </Tooltip>
           <div className="h-[20px] w-[2px] rounded-full bg-zinc-800" />
           <FavoritesSheetTrigger label="Bookmarks" tooltipSide="bottom" />
-          <div className="h-[20px] w-[2px] rounded-full bg-zinc-800" />
-          <NpmButton selectedFramework="react" />
+          {/* The install command does not fit beside the logo on a phone. */}
+          <div className="hidden items-center gap-2 sm:flex">
+            <div className="h-[20px] w-[2px] rounded-full bg-zinc-800" />
+            <NpmButton selectedFramework="react" />
+          </div>
         </div>
       </div>
     </nav>

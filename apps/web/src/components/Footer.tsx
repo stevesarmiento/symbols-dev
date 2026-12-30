@@ -17,8 +17,8 @@ export function Footer() {
   if (isDashboardChrome) return null;
 
   return (
-    <footer className="w-full max-w-lg mx-auto py-6">
-      <div className="flex justify-center items-center text-xs font-berkeley-mono text-white/50">
+    <footer className="w-full px-6 py-6 md:px-8">
+      <div className="flex justify-end items-center text-xs font-berkeley-mono text-white/50">
         <div className="flex items-center gap-2">
           <Link href="https://github.com/stevesarmiento/symbols-dev/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer" className="text-white hover:text-white/80 transition-colors">
             MIT Licensed
