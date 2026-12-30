@@ -21,7 +21,7 @@ const CONTENT_SUGGESTIONS: readonly SymbolName[] = [
 ];
 
 // Outlines to offer a symbol a place inside of, most familiar first.
-const CONTAINER_NAMES: readonly SymbolName[] = ["circle", "square", "app", "shield", "seal", "hexagon", "diamond", "capsule", "bubble"];
+const CONTAINER_NAMES: readonly SymbolName[] = ["circle", "square", "app", "shield", "seal", "hexagon", "bubble"];
 const CONTAINERS = CONTAINER_NAMES.map(getSymbol).filter((symbol): symbol is SymbolMetadata => !!symbol?.container);
 
 const POSITION_DOT: Record<(typeof BADGE_POSITIONS)[number], string> = {
@@ -34,7 +34,7 @@ const POSITION_DOT: Record<(typeof BADGE_POSITIONS)[number], string> = {
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-h-10 items-center justify-between gap-3 border-t border-white/5 px-3 first:border-t-0">
-      <span className="font-berkeley-mono text-xs text-white/40">{label}</span>
+      <span className="shrink-0 whitespace-nowrap font-berkeley-mono text-xs text-white/40">{label}</span>
       <div className="flex min-w-0 items-center gap-1.5">{children}</div>
     </div>
   );
@@ -68,10 +68,14 @@ export function ComposePanel({ symbol, composition, onChange }: ComposePanelProp
       ) : (
         <div className="rounded-2xl border border-white/5 bg-zinc-950/60">
           <Row label="Badge">
-            {composition.badge ? (
-              <div role="radiogroup" aria-label="Badge corner" className="flex gap-0.5">
+            {/* Always present, so choosing a badge does not move the rows around. */}
+            <div
+              role="radiogroup"
+              aria-label="Badge corner"
+              className={cn("flex gap-0.5 transition-opacity", !composition.badge && "opacity-30")}
+            >
                 {BADGE_POSITIONS.map((position) => {
-                  const selected = (composition.badgePosition ?? "bottom-right") === position;
+                  const selected = !!composition.badge && (composition.badgePosition ?? "bottom-right") === position;
                   return (
                     <button
                       key={position}
@@ -80,9 +84,10 @@ export function ComposePanel({ symbol, composition, onChange }: ComposePanelProp
                       aria-checked={selected}
                       aria-label={position.replace("-", " ")}
                       title={position}
+                      disabled={!composition.badge}
                       onClick={() => onChange({ ...composition, badgePosition: position })}
                       className={cn(
-                        "relative size-5 rounded-[5px] border transition-colors",
+                        "relative size-5 rounded-[5px] border transition-colors disabled:pointer-events-none",
                         selected ? "border-white/60 text-white" : "border-white/10 text-white/30 hover:border-white/30",
                       )}
                     >
@@ -90,8 +95,7 @@ export function ComposePanel({ symbol, composition, onChange }: ComposePanelProp
                     </button>
                   );
                 })}
-              </div>
-            ) : null}
+            </div>
             <SymbolPicker
               label="Badge"
               value={composition.badge}
@@ -136,17 +140,16 @@ export function ComposePanel({ symbol, composition, onChange }: ComposePanelProp
             </Row>
           )}
 
-          {isComposed(composition) ? (
-            <Row label="">
-              <button
-                type="button"
-                onClick={() => onChange({})}
-                className="font-berkeley-mono text-xs text-white/40 transition-colors hover:text-white"
-              >
-                Reset
-              </button>
-            </Row>
-          ) : null}
+          <Row label="">
+            <button
+              type="button"
+              onClick={() => onChange({})}
+              disabled={!isComposed(composition)}
+              className="font-berkeley-mono text-xs text-white/40 transition-colors hover:text-white disabled:pointer-events-none disabled:opacity-30"
+            >
+              Reset
+            </button>
+          </Row>
         </div>
       )}
     </div>

@@ -1,7 +1,7 @@
 'use client'
 
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useInView } from "react-intersection-observer";
 import { search } from "symbols-react/search";
 
@@ -23,11 +23,12 @@ const CATEGORY_COUNTS = (() => {
 })();
 
 function DashboardContent() {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const searchFromUrl = searchParams.get("search") ?? "";
+  // Typing stays responsive: the grid catches up when the keystrokes pause.
+  const deferredSearch = useDeferredValue(searchFromUrl);
   const rawCategoryFromUrl = searchParams.get("category");
   const categoryFromUrl: CategoryFilterId = isCategory(rawCategoryFromUrl) ? rawCategoryFromUrl : "all";
 
@@ -44,16 +45,16 @@ function DashboardContent() {
 
   useEffect(() => {
     setPage(1);
-  }, [searchFromUrl, selectedCategoryId]);
+  }, [deferredSearch, selectedCategoryId]);
 
   const filteredIcons = useMemo(() => {
-    const query = searchFromUrl.trim();
+    const query = deferredSearch.trim();
     const category = selectedCategoryId === "all" ? undefined : selectedCategoryId;
 
     // Ranked by how well each symbol matches, by name or by meaning.
     if (query) return search(query, { category, limit: BROWSABLE.length });
     return category ? BROWSABLE.filter((symbol) => symbol.categories.includes(category)) : BROWSABLE;
-  }, [searchFromUrl, selectedCategoryId]);
+  }, [deferredSearch, selectedCategoryId]);
 
   const visibleIcons = useMemo(() => filteredIcons.slice(0, page * ICONS_PER_PAGE), [filteredIcons, page]);
 
@@ -74,7 +75,8 @@ function DashboardContent() {
     if (category !== "all") params.set("category", category);
 
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    // The History API updates useSearchParams without asking the server for the page again.
+    window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
   }
 
   function handleCategoryChange(next: string) {

@@ -1,5 +1,4 @@
 import React from "react";
-import { Suspense } from "react";
 import Link from "next/link";
 import { loadIcon } from "symbols-react/dynamic";
 import { search } from "symbols-react/search";
@@ -181,6 +180,8 @@ ${childrenJsx || "      "}
 `;
 }
 
+type SearchParams = Record<string, string | string[] | undefined>;
+
 interface IconDetailPageProps {
   params:
     | {
@@ -189,10 +190,21 @@ interface IconDetailPageProps {
     | Promise<{
         iconName?: string;
       }>;
+  searchParams?: SearchParams | Promise<SearchParams>;
 }
 
-export default async function IconDetailPage({ params }: IconDetailPageProps) {
+function toQueryString(searchParams: SearchParams | undefined) {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(searchParams ?? {})) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (first !== undefined) query.set(name, first);
+  }
+  return query.toString();
+}
+
+export default async function IconDetailPage({ params, searchParams }: IconDetailPageProps) {
   const resolvedParams = await Promise.resolve(params);
+  const initialQuery = toQueryString(await Promise.resolve(searchParams));
   const iconParam = resolvedParams?.iconName;
   const symbol = resolveSymbol(iconParam);
 
@@ -264,9 +276,13 @@ export default async function IconDetailPage({ params }: IconDetailPageProps) {
   return (
     <div className="">
       <div className="h-full flex items-center justify-center">
-        <Suspense fallback={null}>
-          <IconWorkbench symbol={symbol} componentCode={componentCode} />
-        </Suspense>
+        {/* Keyed, so arriving at another composition of the same icon starts from that one. */}
+        <IconWorkbench
+          key={`${symbol.name}?${initialQuery}`}
+          symbol={symbol}
+          componentCode={componentCode}
+          initialQuery={initialQuery}
+        />
       </div>
     </div>
   );

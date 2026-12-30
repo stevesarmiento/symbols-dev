@@ -76,34 +76,52 @@ export function parseBookmark(key: string) {
   return { symbol, composition: compositionFromParams(symbol, new URLSearchParams(query)) };
 }
 
-/** How to write the composition with imported icons. */
-export function compositionSnippet(symbol: SymbolMetadata, composition: Composition) {
+/** How to write the composition with the package: the import, and the element. */
+export function compositionUsage(symbol: SymbolMetadata, composition: Composition) {
   const badge = typeof composition.badge === "string" ? getSymbol(composition.badge) : undefined;
   const contents = composition.contains ? getSymbol(composition.contains) : undefined;
   const imports = Array.from(new Set([symbol, badge, contents].filter(Boolean).map((entry) => entry!.component)));
 
   const props: string[] = [];
-  if (contents) props.push(`contains={${contents.component}}`);
-  if (badge) props.push(`badge={${badge.component}}`);
-  else if (composition.badge === true) props.push("badge");
-  if (composition.badge && composition.badgePosition) props.push(`badgePosition="${composition.badgePosition}"`);
-  if (composition.slash) props.push("slash");
-
   const named: string[] = [`name="${symbol.name}"`];
-  if (contents) named.push(`contains="${contents.name}"`);
-  if (badge) named.push(`badge="${badge.name}"`);
-  else if (composition.badge === true) named.push("badge");
-  if (composition.badge && composition.badgePosition) named.push(`badgePosition="${composition.badgePosition}"`);
-  if (composition.slash) named.push("slash");
+  if (contents) {
+    props.push(`contains={${contents.component}}`);
+    named.push(`contains="${contents.name}"`);
+  }
+  if (badge) {
+    props.push(`badge={${badge.component}}`);
+    named.push(`badge="${badge.name}"`);
+  } else if (composition.badge === true) {
+    props.push("badge");
+    named.push("badge");
+  }
+  if (composition.badge && composition.badgePosition) {
+    props.push(`badgePosition="${composition.badgePosition}"`);
+    named.push(`badgePosition="${composition.badgePosition}"`);
+  }
+  if (composition.slash) {
+    props.push("slash");
+    named.push("slash");
+  }
 
-  return `import { ${imports.join(", ")} } from "symbols-react";
+  return {
+    importLine: `import { ${imports.join(", ")} } from "symbols-react";`,
+    element: `<${symbol.component} ${props.join(" ")} />`,
+    namedElement: `<Icon ${named.join(" ")} />`,
+  };
+}
+
+/** A short example that draws the composition with the package. */
+export function compositionSnippet(symbol: SymbolMetadata, composition: Composition) {
+  const { importLine, element, namedElement } = compositionUsage(symbol, composition);
+  return `${importLine}
 
 export function Example() {
-  return <${symbol.component} ${props.join(" ")} />;
+  return ${element};
 }
 
 // Or by name, loaded on demand:
 // import { Icon } from "symbols-react/dynamic";
-// <Icon ${named.join(" ")} />
+// ${namedElement}
 `;
 }

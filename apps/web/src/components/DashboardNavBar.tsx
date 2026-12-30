@@ -64,7 +64,9 @@ export function DashboardNavBar() {
     else params.delete("search");
 
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    // The History API updates useSearchParams without asking the server for the page again,
+    // which a router navigation would do on every keystroke.
+    window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
   }
 
   function handleSubmit(e: React.FormEvent) {
