@@ -10,6 +10,9 @@ import { BROWSABLE } from "@/lib/symbols";
 const RUNS = 6;
 const RUN_LENGTH = 8;
 
+/** The icons fade out towards the top of the page, so none sit behind the nav. */
+const NAV_FADE = 'linear-gradient(to bottom, transparent 0, transparent 60px, #000 150px)';
+
 /**
  * A cell and the gap after it. The grid sits half a cell up and to the left of the page, which
  * puts the centre of every cell on a multiple of the pitch.
@@ -105,6 +108,8 @@ const BackgroundIconGrid = () => {
       className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
       style={{
         background: 'transparent',
+        maskImage: NAV_FADE,
+        WebkitMaskImage: NAV_FADE,
       }}
     >
       <div 

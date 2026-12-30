@@ -6,10 +6,27 @@ import { IconBookFill, IconHeartFill, IconSquareStack3dDownForwardFill } from "s
 import { FavoritesSheetTrigger } from "@/components/FavoritesSheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import NpmButton from "@/components/NpmButton";
+import { cn } from "@/lib/utils";
 
-export function HomeNavBar() {
+/** The nav's height in pixels (`h-16`). What sticks under it sticks at this distance from the top. */
+export const HOME_NAV_HEIGHT = 64;
+
+interface HomeNavBarProps {
+  /**
+   * Line the nav up with a centred page column instead of the window's edges, and back it, since
+   * such a page scrolls under it.
+   */
+  inset?: boolean;
+}
+
+export function HomeNavBar({ inset = false }: HomeNavBarProps) {
   return (
-    <nav className="sticky top-0 z-50 w-full px-6 pt-6 pb-2 md:px-8">
+    <nav
+      className={cn(
+        "sticky top-0 z-50 h-16 w-full pt-6 pb-2",
+        inset ? "bg-zinc-950/70 backdrop-blur-sm" : "px-6 md:px-8",
+      )}
+    >
       <div
         className="absolute inset-x-0 top-0 -z-10 h-full opacity-70 [-webkit-mask-image:linear-gradient(to_bottom,black_60%,transparent_100%)] [mask-image:linear-gradient(to_bottom,black_30%,transparent_100%)]"
         style={{
@@ -19,7 +36,12 @@ export function HomeNavBar() {
         }}
       />
 
-      <div className="flex w-full items-center justify-between gap-3">
+      <div
+        className={cn(
+          "flex w-full items-center justify-between gap-3",
+          inset && "mx-auto max-w-2xl px-4",
+        )}
+      >
         <div className="flex items-center">
           <div className="inline-flex items-center">
             <div className="flex size-7 items-center justify-center rounded-lg bg-blue-500 p-1">

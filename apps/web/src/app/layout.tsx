@@ -113,7 +113,8 @@ export default function RootLayout({
       </head>
       <body className="bg-zinc-950 w-full h-full relative">
         <AppProviders>
-          <div className="w-full mx-auto min-h-dvh flex flex-col bg-transparent relative overflow-hidden">
+          {/* clip, not hidden: hidden would make this the scroller that sticky bars stick to, and it never scrolls. */}
+          <div className="w-full mx-auto min-h-dvh flex flex-col bg-transparent relative overflow-x-clip">
             <Suspense fallback={null}>
               <NavBar />
             </Suspense>

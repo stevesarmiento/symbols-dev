@@ -16,8 +16,11 @@ export function Footer() {
 
   if (isDashboardChrome) return null;
 
+  // The docs are a centred column, and their footer lines up with it, as their nav does.
+  const inset = pathname === "/docs" || pathname.startsWith("/docs/");
+
   return (
-    <footer className="w-full px-6 py-6 md:px-8">
+    <footer className={inset ? "mx-auto w-full max-w-2xl px-4 py-6" : "w-full px-6 py-6 md:px-8"}>
       <div className="flex justify-end items-center text-xs font-berkeley-mono text-white/50">
         <div className="flex items-center gap-2">
           <Link href="https://github.com/stevesarmiento/symbols-dev/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer" className="text-white hover:text-white/80 transition-colors">
