@@ -1,1 +1,0 @@
-export const IconLadybugSlashCircleFill: any;

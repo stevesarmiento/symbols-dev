@@ -1,1 +1,0 @@
-export const IconCase: any;

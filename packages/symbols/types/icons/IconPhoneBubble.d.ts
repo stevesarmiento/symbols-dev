@@ -1,1 +1,0 @@
-export const IconPhoneBubble: any;

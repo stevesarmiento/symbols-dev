@@ -1,0 +1,312 @@
+// Generates dist/ from the SVG sources in svg/.
+//
+//   node scripts/build.mjs
+//
+// svg/sf      Apple's symbols, with their manifest.csv
+// svg/custom  Our own icons, in the same format
+//
+// To add an icon, drop its SVG into svg/custom, add a row to svg/custom/manifest.csv
+// and rebuild. An SVG may contain only <path> elements.
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const distDir = path.join(packageRoot, "dist");
+const iconsDir = path.join(distDir, "icons");
+
+const SOURCES = [
+  { dir: "svg/sf", custom: false },
+  { dir: "svg/custom", custom: true },
+];
+
+// Names 1.x exported that no source file produces. Kept so upgrades don't break imports.
+const LEGACY_EXPORTS = {
+  IconSharedWithYouCircleSlash: "sharedwithyou.circle.slash",
+};
+
+// Manifest categories that describe rendering features, not subject matter.
+const FEATURES = new Set(["multicolor", "variable"]);
+// Marks symbols new in the latest SF Symbols release. `since` already covers it.
+const IGNORED_CATEGORIES = new Set(["whatsnew"]);
+
+const COORDINATE_DECIMALS = 2;
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  const source = text.replace(/^\uFEFF/, "");
+
+  for (let i = 0; i < source.length; i++) {
+    const char = source[i];
+    if (quoted) {
+      if (char === '"' && source[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (char === '"') {
+        quoted = false;
+      } else {
+        field += char;
+      }
+    } else if (char === '"') {
+      quoted = true;
+    } else if (char === ",") {
+      row.push(field);
+      field = "";
+    } else if (char === "\n" || char === "\r") {
+      if (char === "\r" && source[i + 1] === "\n") i++;
+      row.push(field);
+      field = "";
+      if (row.some((value) => value !== "")) rows.push(row);
+      row = [];
+    } else {
+      field += char;
+    }
+  }
+  if (field !== "" || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+
+  const [header, ...records] = rows;
+  return records.map((record) => Object.fromEntries(header.map((key, index) => [key, record[index] ?? ""])));
+}
+
+function toComponentName(name) {
+  const parts = name.split(/[^A-Za-z0-9]+/).filter(Boolean);
+  return "Icon" + parts.map((part) => part[0].toUpperCase() + part.slice(1)).join("");
+}
+
+function formatNumber(value) {
+  const rounded = Number(Number(value).toFixed(COORDINATE_DECIMALS));
+  if (Object.is(rounded, -0) || rounded === 0) return "0";
+  return String(rounded).replace(/^(-?)0\./, "$1.");
+}
+
+// Rounds coordinates and drops separators the path grammar doesn't need.
+// Sources use absolute commands only, so rounding can't accumulate.
+function minifyPath(d, file) {
+  const tokens = d.match(/[A-Za-z]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi);
+  if (!tokens) throw new Error(`${file}: empty path`);
+
+  let out = "";
+  let previous = "";
+  for (const token of tokens) {
+    if (/^[A-Za-z]$/.test(token)) {
+      if (!"MLHVCQZ".includes(token)) throw new Error(`${file}: unsupported path command "${token}"`);
+      out += token;
+      previous = "";
+      continue;
+    }
+    const number = formatNumber(token);
+    // A separator is needed unless the next number starts with a sign, or starts
+    // with a point and the previous number already contains one.
+    const needsSeparator =
+      previous !== "" && !number.startsWith("-") && !(number.startsWith(".") && previous.includes("."));
+    out += (needsSeparator ? " " : "") + number;
+    previous = number;
+  }
+  return out;
+}
+
+function parseAttributes(source) {
+  return Object.fromEntries(Array.from(source.matchAll(/([\w:-]+)\s*=\s*"([^"]*)"/g), (match) => [match[1], match[2]]));
+}
+
+function parseSvg(source, file) {
+  const root = source.match(/<svg\b([^>]*)>/);
+  if (!root) throw new Error(`${file}: no <svg> element`);
+
+  const viewBox = (parseAttributes(root[1]).viewBox ?? "").trim().split(/[\s,]+/).map(Number);
+  if (viewBox.length !== 4 || viewBox.some(Number.isNaN)) throw new Error(`${file}: missing or invalid viewBox`);
+  if (viewBox[0] !== 0 || viewBox[1] !== 0) throw new Error(`${file}: viewBox must start at 0 0`);
+
+  const elements = Array.from(source.matchAll(/<([A-Za-z][\w:-]*)\b([^>]*?)\/?>/g)).filter((match) => match[1] !== "svg");
+  if (elements.length === 0) throw new Error(`${file}: no paths`);
+
+  const paths = elements.map((match) => {
+    if (match[1] !== "path") throw new Error(`${file}: unsupported element <${match[1]}>`);
+    const { d, "fill-rule": fillRule, ...rest } = parseAttributes(match[2]);
+    const unknown = Object.keys(rest);
+    if (unknown.length > 0) throw new Error(`${file}: unsupported path attribute "${unknown[0]}"`);
+    if (!d) throw new Error(`${file}: path without d`);
+    const minified = minifyPath(d, file);
+    return fillRule === "evenodd" ? { d: minified, fillRule } : minified;
+  });
+
+  // Round the box up so rounding never crops the artwork.
+  const ceil = (value) => Math.ceil(value * 100 - 1e-9) / 100;
+  return { width: ceil(viewBox[2]), height: ceil(viewBox[3]), paths };
+}
+
+function renderBody(paths) {
+  const entries = paths.map((entry) =>
+    typeof entry === "string" ? JSON.stringify(entry) : `{ d: ${JSON.stringify(entry.d)}, fillRule: "evenodd" }`,
+  );
+  return paths.length === 1 && typeof paths[0] === "string" ? entries[0] : `[${entries.join(", ")}]`;
+}
+
+function docComment(symbol, byName) {
+  const lines = [`\`${symbol.name}\`${symbol.since ? ` · SF Symbols ${symbol.since}` : ""}`];
+  if (symbol.notice) lines.push("", symbol.notice);
+  if (symbol.aliasOf) lines.push("", `@deprecated Renamed to \`${symbol.aliasOf}\`. Use ${byName.get(symbol.aliasOf).component}.`);
+  return `/**\n${lines.map((line) => (line ? ` * ${line}` : " *")).join("\n")}\n */`;
+}
+
+async function loadSymbols() {
+  const symbols = [];
+  for (const source of SOURCES) {
+    const dir = path.join(packageRoot, source.dir);
+    const rows = parseCsv(await fs.readFile(path.join(dir, "manifest.csv"), "utf8"));
+    const listed = new Set(rows.map((row) => row["SVG filename"]));
+    const onDisk = (await fs.readdir(dir)).filter((file) => file.endsWith(".svg"));
+    const unlisted = onDisk.filter((file) => !listed.has(file));
+    if (unlisted.length > 0) throw new Error(`${source.dir}: not in manifest.csv: ${unlisted.slice(0, 5).join(", ")}`);
+
+    for (const row of rows) {
+      const file = row["SVG filename"];
+      const name = file.replace(/\.svg$/, "");
+      if (!/^[a-z0-9]+(\.[a-z0-9]+)*$/.test(name)) throw new Error(`${source.dir}/${file}: names are lowercase, dot-separated`);
+
+      const tags = row["Categories"].split(",").map((value) => value.trim()).filter(Boolean);
+      const current = row["Current symbol name"];
+      const representative = row["Representative file for identical SVGs"].replace(/\.svg$/, "");
+
+      symbols.push({
+        name,
+        component: toComponentName(name),
+        file: path.join(dir, file),
+        custom: source.custom,
+        since: row["Name release"] || undefined,
+        aliasOf: row["Name type"] !== "Current" && current !== name ? current : undefined,
+        sameAs: representative !== name ? representative : undefined,
+        categories: tags.filter((tag) => !FEATURES.has(tag) && !IGNORED_CATEGORIES.has(tag)),
+        features: tags.filter((tag) => FEATURES.has(tag)),
+        notice: row["Symbol-specific notice from macOS"] || undefined,
+      });
+    }
+  }
+  symbols.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  return symbols;
+}
+
+function assertUnique(symbols, key, describe) {
+  const seen = new Map();
+  for (const symbol of symbols) {
+    const value = key(symbol);
+    if (seen.has(value)) throw new Error(`${describe}: "${symbol.name}" and "${seen.get(value)}" both give "${value}"`);
+    seen.set(value, symbol.name);
+  }
+}
+
+async function main() {
+  const symbols = await loadSymbols();
+  const byName = new Map(symbols.map((symbol) => [symbol.name, symbol]));
+
+  assertUnique(symbols, (symbol) => symbol.name, "duplicate symbol name");
+  assertUnique(symbols, (symbol) => symbol.component, "duplicate component name");
+
+  for (const symbol of symbols) {
+    for (const key of ["aliasOf", "sameAs"]) {
+      if (symbol[key] && !byName.has(symbol[key])) throw new Error(`${symbol.name}: ${key} "${symbol[key]}" has no SVG`);
+    }
+    if (symbol.sameAs && byName.get(symbol.sameAs).sameAs) throw new Error(`${symbol.name}: sameAs must point at artwork, not another duplicate`);
+  }
+  for (const [component, name] of Object.entries(LEGACY_EXPORTS)) {
+    if (!byName.has(name)) throw new Error(`legacy export ${component}: no symbol "${name}"`);
+    if (symbols.some((symbol) => symbol.component === component)) throw new Error(`legacy export ${component} is now a real symbol`);
+  }
+
+  await fs.rm(distDir, { recursive: true, force: true });
+  await fs.mkdir(iconsDir, { recursive: true });
+
+  const writes = [];
+  const write = (file, contents) => writes.push(fs.writeFile(path.join(distDir, file), contents, "utf8"));
+  let pathBytes = 0;
+
+  for (const symbol of symbols) {
+    const doc = docComment(symbol, byName);
+    const declaration = `import type { IconComponent } from "../types.js";\n${doc}\nexport declare const ${symbol.component}: IconComponent;\n`;
+    write(`icons/${symbol.name}.d.ts`, declaration);
+
+    if (symbol.sameAs) {
+      // Identical artwork: point at the one module that holds it.
+      const target = byName.get(symbol.sameAs);
+      const source = await fs.readFile(symbol.file, "utf8");
+      if (source !== (await fs.readFile(target.file, "utf8"))) throw new Error(`${symbol.name}: manifest says it matches ${target.name}, but the SVGs differ`);
+      write(`icons/${symbol.name}.js`, `export { ${target.component} as ${symbol.component} } from "./${target.name}.js";\n`);
+      continue;
+    }
+
+    const { width, height, paths } = parseSvg(await fs.readFile(symbol.file, "utf8"), path.relative(packageRoot, symbol.file));
+    const body = renderBody(paths);
+    pathBytes += body.length;
+    write(
+      `icons/${symbol.name}.js`,
+      `import { createIcon } from "../create-icon.js";\nexport const ${symbol.component} = /*#__PURE__*/ createIcon(${JSON.stringify(symbol.name)}, ${width}, ${height}, ${body});\n`,
+    );
+  }
+
+  const legacy = Object.entries(LEGACY_EXPORTS).map(([component, name]) => ({ component, target: byName.get(name) }));
+
+  write(
+    "index.js",
+    [
+      // Icons only: apps enumerate this module's exports, so nothing else belongs here.
+      ...symbols.map((symbol) => `export { ${symbol.component} } from "./icons/${symbol.name}.js";`),
+      ...legacy.map(({ component, target }) => `export { ${target.component} as ${component} } from "./icons/${target.name}.js";`),
+      "",
+    ].join("\n"),
+  );
+
+  write(
+    "index.d.ts",
+    [
+      `import type { IconComponent } from "./types.js";`,
+      `export type { IconComponent, IconPath, IconProps } from "./types.js";`,
+      "",
+      ...symbols.map((symbol) => `${docComment(symbol, byName)}\nexport declare const ${symbol.component}: IconComponent;`),
+      ...legacy.map(
+        ({ component, target }) =>
+          `/**\n * \`${target.name}\`\n *\n * @deprecated Use ${target.component}.\n */\nexport declare const ${component}: IconComponent;`,
+      ),
+      "",
+    ].join("\n"),
+  );
+
+  const metadata = symbols.map((symbol) => ({
+    name: symbol.name,
+    component: symbol.component,
+    categories: symbol.categories,
+    ...(symbol.features.length > 0 && { features: symbol.features }),
+    ...(symbol.since && { since: symbol.since }),
+    ...(symbol.aliasOf && { aliasOf: symbol.aliasOf }),
+    ...(symbol.sameAs && { sameAs: symbol.sameAs }),
+    ...(symbol.notice && { notice: symbol.notice }),
+    ...(symbol.custom && { custom: true }),
+  }));
+  const categories = Array.from(new Set(symbols.flatMap((symbol) => symbol.categories))).sort();
+  write(
+    "metadata.js",
+    `export const categories = ${JSON.stringify(categories)};\nexport const symbols = [\n${metadata.map((entry) => JSON.stringify(entry)).join(",\n")}\n];\n`,
+  );
+
+  for (const file of ["create-icon.js", "create-icon.d.ts", "types.d.ts", "metadata.d.ts"]) {
+    writes.push(fs.copyFile(path.join(packageRoot, "src", file), path.join(distDir, file)));
+  }
+
+  await Promise.all(writes);
+
+  const artwork = symbols.filter((symbol) => !symbol.sameAs).length;
+  console.log(
+    `built ${symbols.length} symbols (${artwork} with artwork, ${symbols.length - artwork} re-exports, ` +
+      `${symbols.filter((symbol) => symbol.aliasOf).length} deprecated aliases), ${(pathBytes / 1e6).toFixed(1)} MB of path data`,
+  );
+}
+
+main().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

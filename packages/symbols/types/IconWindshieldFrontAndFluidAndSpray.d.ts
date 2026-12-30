@@ -1,1 +1,0 @@
-export const IconWindshieldFrontAndFluidAndSpray: any;

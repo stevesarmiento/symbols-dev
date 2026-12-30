@@ -1,1 +1,0 @@
-export const IconPencilTip: any;

@@ -1,1 +1,0 @@
-export const IconIphoneGen3AndArrowLeftAndArrowRightInward: any;

@@ -1,1 +1,0 @@
-export const IconRectanglePortraitLeadingthirdInsetFilled: any;

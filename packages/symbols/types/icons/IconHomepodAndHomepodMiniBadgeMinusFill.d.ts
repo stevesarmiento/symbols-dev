@@ -1,1 +1,0 @@
-export const IconHomepodAndHomepodMiniBadgeMinusFill: any;

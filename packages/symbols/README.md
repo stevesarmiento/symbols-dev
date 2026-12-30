@@ -1,57 +1,91 @@
 # Symbols
 
-S̶F̶ Symbols for the web, a comprehensive icon library designed for easy integration into your web projects.
+S̶F̶ Symbols for the web: 9,900 icons as React components.
 
 ## Installation
-
-To use `symbols` in your project, install it via npm:
 
 ```shell
 npm install symbols-react
 ```
-Or via yarn:
-
-```shell
-yarn add symbols-react
-```
 
 ## Usage
 
-After installation, you can import and use the icons in your React components:
-```shell
-import { IconMangoFill, IconAppleLogo } from 'symbols-react';
- 
- function MyApp() {
-      return (
-        <div>
-          <IconMangoFill fill="black" />
-          <IconAppleLogo fill="black" />
-        </div>
-      );
-    }
+```tsx
+import { IconFolder, IconHeartFill } from "symbols-react";
+
+function MyApp() {
+  return (
+    <p>
+      <IconFolder /> Documents <IconHeartFill className="text-red-500" />
+    </p>
+  );
+}
 ```
 
-Props, tailwind, style how you like:
-```shell
-import { IconMangoFill } from 'symbols-react';
- 
- function MyApp() {
-      return (
-        <div>
-          //Tailwind example
-          <IconMangoFill className="fill-black w-[24] h-[24]" />
+Icons take the colour of the text around them and scale with its font size. Set either yourself with props, `className` or `style`:
 
-          //Props example
-          <IconMangoFill fill="black" width="24" height="24" />
-        </div>
-      );
-    }
+```tsx
+<IconFolder className="size-6 text-blue-500" />
+<IconFolder width={24} height={24} fill="tomato" />
 ```
+
+Every icon accepts the props of an `<svg>` element and forwards its ref. Icons are hidden from screen readers unless you pass `aria-label`, `aria-labelledby` or `role`.
+
+### Importing one icon
+
+Each icon also has its own entry point, named after the symbol. This skips the package index, which helps dev servers that load it whole.
+
+```tsx
+import { IconFolderBadgePlus } from "symbols-react/icons/folder.badge.plus";
+```
+
+### Metadata
+
+`symbols-react/metadata` lists every symbol with its name, component, categories, the SF Symbols release that introduced it, and any usage restriction attached to it.
+
+```ts
+import { symbols, categories } from "symbols-react/metadata";
+
+symbols.find((symbol) => symbol.name === "folder.badge.plus");
+// { name: "folder.badge.plus", component: "IconFolderBadgePlus", categories: ["objectsandtools"], features: ["multicolor"], since: "2019" }
+```
+
+### Your own icons
+
+`createIcon` makes a component that behaves like the built-in ones. Artwork is drawn at 20 units per em.
+
+```tsx
+import { createIcon } from "symbols-react/create-icon";
+
+export const IconSquare = createIcon("my.square", 20, 20, "M0 0H20V20H0Z");
+```
+
+## Upgrading from 1.x
+
+Imports from `symbols-react` work as before, and every icon 1.x exported is still there. What changed is how icons look by default:
+
+- **Colour.** Icons use `currentColor`. In 1.x they were black unless you set `fill`.
+- **Size.** Icons size themselves in em, so they follow `font-size`. In 1.x they had a fixed pixel size. Anything with an explicit size is unaffected.
+- **Artwork.** Every symbol is regenerated from one set of sources, in one weight, at full opacity. In 1.x most icons were drawn at 85% opacity, and about 1,400 were in a heavier weight than the rest.
+- **Renamed symbols.** Names SF Symbols has since renamed still work and are marked `@deprecated` with their replacement.
+- **ESM only.** The package no longer needs `transpilePackages` in Next.js.
+
+## Development
+
+Icons are generated from the SVGs in `svg/`: Apple's symbols in `svg/sf`, everything else in `svg/custom`. Each folder has a `manifest.csv` describing its files.
+
+```shell
+bun run build        # generate dist/ from svg/
+bun run test         # load, render and type-check the build
+bun run visual-diff  # rasterise every icon and compare it with its source SVG
+```
+
+To add an icon, put its SVG in `svg/custom`, add a row to `svg/custom/manifest.csv` and rebuild. File names are lowercase and dot-separated (`my.icon.svg` becomes `IconMyIcon`), and an SVG may contain only `<path>` elements in a viewBox starting at `0 0`.
 
 ## Contributing
 
-Contributions are welcome! Please check out the [issues](https://github.com/stevesarmiento/symbols/issues) on GitHub for guidelines.
+Contributions are welcome. See the [issues](https://github.com/stevesarmiento/symbols-dev/issues) on GitHub.
 
 ## License
 
-This project is licensed under the ISC License - see the [LICENSE](LICENSE) file for more legal bs.
+This project is licensed under the ISC License. See the [LICENSE](LICENSE) file.

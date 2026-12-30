@@ -1,1 +1,0 @@
-export const IconArrowDownForwardAndArrowUpBackward: any;

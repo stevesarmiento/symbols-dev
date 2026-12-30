@@ -1,1 +1,0 @@
-export const IconSquareInsetFilled: any;

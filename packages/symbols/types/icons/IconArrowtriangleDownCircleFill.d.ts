@@ -1,1 +1,0 @@
-export const IconArrowtriangleDownCircleFill: any;

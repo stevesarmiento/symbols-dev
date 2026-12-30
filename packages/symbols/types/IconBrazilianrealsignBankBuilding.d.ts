@@ -1,1 +1,0 @@
-export const IconBrazilianrealsignBankBuilding: any;

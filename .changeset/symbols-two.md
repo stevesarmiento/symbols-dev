@@ -1,0 +1,15 @@
+---
+"symbols-react": major
+---
+
+Rebuild the package around one renderer and one set of sources.
+
+- Icons are generated from SVG sources by `scripts/build.mjs`. Each icon is a single `createIcon(...)` call, which roughly halves the size of an icon in a bundle and takes the package from 29 MB to 16 MB.
+- Icons default to `currentColor` and size themselves in em, so they follow the colour and font size of the surrounding text. Explicit `width`, `height`, `fill`, `className` and `style` still apply.
+- All artwork is regenerated in one weight at full opacity. Previously most icons were drawn at 85% opacity and about 1,400 were in a heavier weight.
+- Adds 80 symbols and exports the 10 custom icons that shipped without an export.
+- Symbols that SF Symbols has renamed keep their old export, marked `@deprecated`.
+- New entry points: `symbols-react/icons/<symbol.name>` for a single icon, `symbols-react/metadata` for names, categories and usage notices, and `symbols-react/create-icon` for making your own.
+- The package is ESM with an `exports` map and loads in Node without a bundler. Icons are hidden from screen readers unless labelled.
+
+Every name exported by 1.4.0 is still exported.

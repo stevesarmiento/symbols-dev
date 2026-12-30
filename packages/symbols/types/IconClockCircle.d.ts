@@ -1,1 +1,0 @@
-export const IconClockCircle: any;

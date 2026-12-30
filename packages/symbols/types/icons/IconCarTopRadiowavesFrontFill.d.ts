@@ -1,1 +1,0 @@
-export const IconCarTopRadiowavesFrontFill: any;

@@ -1,1 +1,0 @@
-export const IconAvRemoteFill: any;

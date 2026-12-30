@@ -1,0 +1,23 @@
+export interface SymbolMetadata {
+  /** Dotted symbol name, such as `folder.badge.plus`. Also its path under `symbols-react/icons/`. */
+  name: string;
+  /** Exported component name, such as `IconFolderBadgePlus`. */
+  component: string;
+  /** Subject categories, such as `"devices"` or `"weather"`. */
+  categories: string[];
+  /** Rendering features SF Symbols offers for the symbol. This package draws every symbol in one colour. */
+  features?: ("multicolor" | "variable")[];
+  /** SF Symbols release that introduced the name, such as `"2019"` or `"2024.1"`. */
+  since?: string;
+  /** Set on a deprecated name: the current name to use instead. */
+  aliasOf?: string;
+  /** Set when the artwork is identical to another symbol's: that symbol's name. */
+  sameAs?: string;
+  /** Usage restriction attached to the symbol. */
+  notice?: string;
+  /** True for icons that aren't part of SF Symbols, such as brand logos. */
+  custom?: true;
+}
+
+export declare const symbols: readonly SymbolMetadata[];
+export declare const categories: readonly string[];

@@ -1,1 +1,0 @@
-export const IconCircleFill: any;

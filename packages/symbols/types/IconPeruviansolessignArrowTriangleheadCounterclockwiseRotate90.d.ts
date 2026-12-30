@@ -1,1 +1,0 @@
-export const IconPeruviansolessignArrowTriangleheadCounterclockwiseRotate90: any;

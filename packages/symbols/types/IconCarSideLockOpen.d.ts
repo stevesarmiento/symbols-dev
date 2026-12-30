@@ -1,1 +1,0 @@
-export const IconCarSideLockOpen: any;

@@ -1,1 +1,0 @@
-export const IconCircleBottomrighthalfPatternCheckered: any;
