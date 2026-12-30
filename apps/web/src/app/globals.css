@@ -720,3 +720,86 @@
     animation-delay: 0s;
   }
 }
+
+/*
+ * Code blocks (src/components/CodeBlock.tsx), in the style of the tokens docs:
+ * a dark panel with a lit top edge and a copy button in its corner. The copy
+ * animation lives in src/lib/copy-sheen.ts and reads --code-sheen from the block.
+ */
+.code-block {
+  --code-ink: #e4e4e7;
+  --code-muted: #71717a;
+  --code-fill: #18181b;
+  --code-edge-top: rgba(255, 255, 255, 0.12);
+  --code-edge-bottom: rgba(255, 255, 255, 0.05);
+  --code-shadow: 0 1px 1px #0003, 0 2px 2px -1px #0003, 0 4px 6px -3px #0000003d;
+  --code-sheen: 1;
+  position: relative;
+}
+
+.code-block > pre {
+  margin: 0;
+  overflow-x: auto;
+  /* Room for the copy button, so a line that fills the block does not run under it. */
+  padding: calc(0.75rem - 1px) calc(2.75rem - 1px) calc(0.75rem - 1px) calc(1rem - 1px);
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(var(--code-fill), var(--code-fill)) padding-box,
+    linear-gradient(to bottom, var(--code-edge-top), var(--code-edge-bottom)) border-box;
+  box-shadow: var(--code-shadow);
+  color: var(--code-ink);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+.code-block > pre code {
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: 0;
+}
+
+.code-block-copy {
+  position: absolute;
+  top: 0.4375rem;
+  right: 0.4375rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--code-fill);
+  color: var(--code-muted);
+  cursor: pointer;
+  transition: color 0.1s;
+}
+
+.code-block-copy:hover,
+.code-block-copy:focus-visible {
+  color: var(--code-ink);
+}
+
+.code-block-copy:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.4);
+  outline-offset: 1px;
+}
+
+.code-block-copy svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.code-block-copy .code-block-copy-done,
+.code-block-copy[data-copied] .code-block-copy-idle {
+  display: none;
+}
+
+.code-block-copy[data-copied] .code-block-copy-done {
+  display: inline;
+}

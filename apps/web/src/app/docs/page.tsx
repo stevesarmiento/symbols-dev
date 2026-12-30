@@ -19,6 +19,7 @@ import { Icon0Circle } from "symbols-react/localized/0.circle";
 import { IconTextBubble } from "symbols-react/localized/text.bubble";
 import { symbols } from "symbols-react/metadata";
 
+import { Code } from "@/components/Code";
 import { DocsTabs, type DocsTab } from "@/components/DocsTabs";
 import { SYMBOL_COUNT_LABEL } from "@/lib/symbols";
 
@@ -35,14 +36,6 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
       <h2 className="mb-4 font-diatype-bold text-lg text-white">{title}</h2>
       <div className="space-y-4 text-sm leading-relaxed text-white/60">{children}</div>
     </section>
-  );
-}
-
-function Code({ children }: { children: string }) {
-  return (
-    <pre className="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 font-berkeley-mono text-xs leading-relaxed text-white/80">
-      <code>{children.trim()}</code>
-    </pre>
   );
 }
 
@@ -69,11 +62,11 @@ const TABS: DocsTab[] = [
     label: "Install",
     content: (
       <Panel title="Install and use">
-        <Code>{`npm i symbols-react`}</Code>
+        <Code language="shell">{`npm i symbols-react`}</Code>
         <Code>{`
 import { IconFolderBadgePlus } from "symbols-react";
 
-<IconFolderBadgePlus />                           // 1em tall, currentColor
+<IconFolderBadgePlus />   // 1em tall, currentColor
 <IconFolderBadgePlus className="size-5 text-blue-500" />
 <IconFolderBadgePlus width={24} fill="#ff3b30" aria-label="New folder" />
 `}</Code>
@@ -123,12 +116,14 @@ import { IconFolderBadgePlus } from "symbols-react";
           </Example>
         </Examples>
         <Code>{`
-import { IconFolder, IconBell, IconWifi, IconCircle, IconPlus, IconHeartFill } from "symbols-react";
+import {
+  IconBell, IconCircle, IconFolder, IconHeartFill, IconPlus, IconWifi,
+} from "symbols-react";
 
-<IconFolder badge={IconPlus} />                    // a symbol in a badge, bottom-right
-<IconBell badge badgePosition="top-right" />       // a plain dot
-<IconWifi slash />                                 // struck through
-<IconCircle contains={IconHeartFill} />            // a symbol inside a container
+<IconFolder badge={IconPlus} />               // a symbol as a badge
+<IconBell badge badgePosition="top-right" />  // a plain dot
+<IconWifi slash />                            // struck through
+<IconCircle contains={IconHeartFill} />       // a symbol in a container
 `}</Code>
         <p>
           The types allow only what can be drawn. <Mono>contains</Mono> exists on symbols with an opening, such as{" "}
@@ -213,7 +208,7 @@ search("settings")[0].name;   // "gear"
 search("delete")[0].name;     // "trash"
 search("sign out")[0].name;   // "rectangle.portrait.and.arrow.right"
 `}</Code>
-        <Code>{`
+        <Code language="shell">{`
 npx symbols-react find "user add"
 npx symbols-react info folder.badge.plus
 `}</Code>
