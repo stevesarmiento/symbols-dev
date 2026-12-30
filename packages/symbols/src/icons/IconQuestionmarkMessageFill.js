@@ -1,0 +1,16 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconQuestionmarkMessageFill = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "22.58545",
+  height: props.height || "18.78717",
+  viewBox: "0 0 22.58545 18.78717",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M11.28253 18.78717C9.13925 18.78717 7.17723 18.38161 5.48596 17.61242C4.48686 18.351 3.10597 18.78717 1.75911 18.78717C1.11806 18.78717 0.88249 18.30692 1.31063 17.91844C1.90533 17.37358 2.15232 16.86722 2.15232 16.11049C2.15232 14.36707 0 13.30567 0 9.39981C0 3.93982 4.74296 0 11.28253 0C17.83228 0 22.58544 3.93982 22.58544 9.39981C22.58544 14.8349 17.84475 18.78717 11.28253 18.78717ZM11.14326 11.53063C11.65405 11.53063 11.95757 11.21238 11.95757 10.80352V10.68902C11.95757 10.11693 12.28267 9.76349 12.98617 9.30694C13.96155 8.66008 14.66152 8.07669 14.66152 6.86355C14.66152 5.18263 13.17428 4.28771 11.45248 4.28771C9.71484 4.28771 8.57981 5.10564 8.30459 6.02552C8.25136 6.18862 8.22079 6.35965 8.22079 6.53749C8.22079 6.9792 8.57527 7.22385 8.9128 7.22385C9.25597 7.22385 9.4825 7.06528 9.66822 6.82174L9.84149 6.5873C10.205 5.98682 10.71941 5.67173 11.38679 5.67173C12.30221 5.67173 12.90152 6.17701 12.90152 6.94171C12.90152 7.62478 12.47335 7.96127 11.59313 8.57074C10.87035 9.07487 10.33687 9.60388 10.33687 10.60068V10.72198C10.33687 11.25315 10.62228 11.53063 11.14326 11.53063ZM11.12061 14.52791C11.696 14.52791 12.2091 14.0737 12.2091 13.48246C12.2091 12.89688 11.7062 12.43701 11.12061 12.43701C10.52483 12.43701 10.0242 12.90707 10.0242 13.48246C10.0242 14.06351 10.53502 14.52791 11.12061 14.52791Z"
+})));
+IconQuestionmarkMessageFill.displayName = 'IconQuestionmarkMessageFill';

@@ -1,0 +1,18 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconCarSideRearCropTrunkPartition = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "17.38039",
+  height: props.height || "15.80001",
+  viewBox: "0 0 17.38039 15.80001",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M0 0.14954V1.72947C0.88019 1.60713 1.92575 1.56974 3.27488 1.56974H4.75196C7.3111 1.56974 9.33547 2.50886 11.86392 4.72578C12.31474 5.11884 12.56166 5.22756 13.14835 5.40879L14.17476 5.74639C15.29521 6.10325 15.81065 6.67761 15.81065 7.70291V10.40693C15.81065 11.5806 15.33367 12.11534 14.27553 12.11534H12.85952V13.69527H14.27553C16.42319 13.69527 17.38038 12.66786 17.38038 10.40693V7.70291C17.38038 5.88823 16.50138 4.74986 14.65382 4.14381L13.10186 3.6363C11.12946 1.95965 8.41205 0 4.75196 0H3.27488C1.96879 0 0.92096 0.0374 0 0.14954ZM0 12.11534V13.69527H7.87623V12.11534H0ZM10.20084 15.80001C12.1469 15.80001 13.67498 14.28439 13.67498 12.32814C13.67498 10.37981 12.1469 8.86419 10.20084 8.86419C8.25251 8.86419 6.72443 10.37981 6.72443 12.32814C6.72443 14.28439 8.25251 15.80001 10.20084 15.80001ZM10.20084 14.32427C9.08609 14.32427 8.20245 13.45081 8.20245 12.32814C8.20245 11.21112 9.08609 10.32974 10.20084 10.32974C11.3156 10.32974 12.19697 11.21112 12.19697 12.32814C12.19697 13.45081 11.3156 14.32427 10.20084 14.32427Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M5.14967 6.07752C5.37282 6.32786 5.66734 6.32332 5.88822 6.07752L7.50248 4.25023C7.83208 3.88324 7.61801 3.39846 7.13776 3.39846H3.91031C3.41987 3.39846 3.22846 3.91382 3.5354 4.25023L5.14967 6.07752ZM3.92616 8.00766H10.20084C10.50325 8.00766 10.73997 7.76301 10.73997 7.46061C10.73997 7.1582 10.50325 6.92147 10.20084 6.92147H3.92616C3.62375 6.92147 3.38703 7.1582 3.38703 7.46061C3.38703 7.76301 3.62375 8.00766 3.92616 8.00766Z"
+})));
+IconCarSideRearCropTrunkPartition.displayName = 'IconCarSideRearCropTrunkPartition';

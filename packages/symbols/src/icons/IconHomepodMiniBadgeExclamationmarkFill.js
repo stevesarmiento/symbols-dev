@@ -1,0 +1,20 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconHomepodMiniBadgeExclamationmarkFill = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "24.26105",
+  height: props.height || "20.11834",
+  viewBox: "0 0 24.26105 20.11834",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M9.61522 17.55499C6.07166 17.55499 4.56512 17.11655 3.15938 15.79577C1.1634 13.97197 0 11.34841 0 8.56509C0 6.30954 0.75565 4.156 2.3033 2.38093C2.66236 1.94149 3.04296 1.90188 3.43141 2.18505C4.87538 3.27485 6.54187 3.82543 9.61522 3.82543C12.67838 3.82543 14.34487 3.27485 15.78885 2.18505C16.17956 1.90188 16.55788 1.94149 16.91694 2.38093C18.25225 3.91245 18.99967 5.72571 19.17963 7.64314C18.78449 7.56446 18.37648 7.52317 17.9595 7.52317C14.51252 7.52317 11.66815 10.36753 11.66815 13.81679C11.66815 15.12843 12.07286 16.34894 12.76319 17.35977C11.92141 17.49703 10.90364 17.55499 9.61522 17.55499Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M9.61522 2.49003C6.89751 2.49003 5.00122 1.94629 5.00122 1.24502C5.00122 0.53356 6.89751 0 9.61522 0C12.32501 0 14.22923 0.53356 14.22923 1.24502C14.22923 1.94629 12.32501 2.49003 9.61522 2.49003Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M17.9595 18.78293C15.24421 18.78293 13.00355 16.55473 13.00355 13.81679C13.00355 11.09696 15.24421 8.85857 17.9595 8.85857C20.68953 8.85857 22.92792 11.09696 22.92792 13.81679C22.92792 16.53435 20.65668 18.78293 17.9595 18.78293ZM17.9595 14.66075C18.30837 14.66075 18.5417 14.42514 18.5519 14.09439L18.63458 11.30418C18.64478 10.90774 18.37633 10.6291 17.9595 10.6291C17.55514 10.6291 17.28669 10.90774 17.29688 11.30418L17.37957 14.09439C17.38976 14.42514 17.62309 14.66075 17.9595 14.66075ZM17.95724 16.98744C18.42052 16.98744 18.78073 16.61477 18.7932 16.16167C18.79546 15.72331 18.42279 15.33817 17.95724 15.33817C17.5166 15.33817 17.13601 15.71085 17.13601 16.16167C17.13601 16.61477 17.51433 16.98744 17.95724 16.98744Z"
+})));
+IconHomepodMiniBadgeExclamationmarkFill.displayName = 'IconHomepodMiniBadgeExclamationmarkFill';

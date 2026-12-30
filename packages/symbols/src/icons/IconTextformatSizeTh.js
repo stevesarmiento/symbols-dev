@@ -1,0 +1,18 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconTextformatSizeTh = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "23.73566",
+  height: props.height || "14.98373",
+  viewBox: "0 0 23.73566 14.98373",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M13.25482 14.98374C13.74067 14.98374 14.14046 14.59414 14.14046 14.1162V8.58436C14.14046 7.34831 14.85874 6.68673 15.9598 6.68673H16.15821C16.68484 6.68673 17.04386 6.32998 17.04386 5.809C17.04386 5.28802 16.68484 4.94373 16.15821 4.94373H13.34181C13.68045 2.87041 15.39905 1.52899 17.6661 1.52899C20.28761 1.52899 21.99265 3.12863 21.99265 5.5802V14.1162C21.99265 14.59414 22.39017 14.98374 22.8681 14.98374C23.34604 14.98374 23.73564 14.59414 23.73564 14.1162V5.5802C23.73564 2.22371 21.32165 0 17.6661 0C14.16796 0 11.69847 2.19425 11.69847 5.30045C11.69847 6.01399 12.20813 6.48062 12.98283 6.48062H13.53815C12.68069 6.88507 12.385 7.55914 12.385 8.69874V14.1162C12.385 14.59414 12.77234 14.98374 13.25482 14.98374Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M1.32748 14.98374C1.78276 14.98374 2.16671 14.61679 2.16671 14.15924V10.00164C2.16671 9.18933 2.62441 8.7112 3.41968 8.7112H3.5614C4.062 8.7112 4.42329 8.36691 4.42329 7.8867C4.42329 7.39857 4.062 7.03728 3.5614 7.03728L1.62523 7.04181C1.94914 5.65162 3.17835 4.72936 4.73961 4.72936C6.63836 4.72936 7.88457 5.9223 7.88457 7.69302V14.15924C7.88457 14.62925 8.26171 14.98374 8.73172 14.98374C9.18701 14.98374 9.56077 14.61679 9.56077 14.15924V7.69302C9.56077 5.04568 7.62709 3.27173 4.73961 3.27173C2.01521 3.27173 0 5.06946 0 7.49141C0 8.13473 0.46436 8.54587 1.13033 8.55832L1.30724 8.36695C0.77827 8.68981 0.49278 9.24944 0.49278 10.12621V14.15924C0.49278 14.62698 0.85973 14.98374 1.32748 14.98374Z"
+})));
+IconTextformatSizeTh.displayName = 'IconTextformatSizeTh';

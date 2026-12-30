@@ -1,0 +1,22 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconSliderHorizontalBelowSquareFillAndSquare = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "23.82438",
+  height: props.height || "19.51794",
+  viewBox: "0 0 23.82438 19.51794",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M23.03044 16.43139C23.47553 16.43139 23.82436 16.78023 23.82436 17.21513C23.82436 17.66022 23.47553 18.01132 23.03044 18.01132H8.86122C8.94067 17.76688 8.98291 17.49969 8.98291 17.21513C8.98291 16.93495 8.94196 16.67206 8.86487 16.43139ZM2.63436 18.01132H0.786C0.34883 18.01132 0 17.66022 0 17.21513C0 16.78023 0.34883 16.43139 0.786 16.43139H2.63068C2.55296 16.67206 2.51157 16.93495 2.51157 17.21513C2.51157 17.49969 2.55427 17.76688 2.63436 18.01132Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M4.81438 19.51794H6.68236C8.03823 19.51794 8.98291 18.56079 8.98291 17.21513C8.98291 15.86946 8.03823 14.92251 6.68236 14.92251H4.81438C3.46644 14.92251 2.51157 15.86946 2.51157 17.21513C2.51157 18.56079 3.46644 19.51794 4.81438 19.51794ZM4.81438 18.33776C4.15734 18.33776 3.68947 17.88236 3.68947 17.21513C3.68947 16.56035 4.15734 16.10268 4.81438 16.10268H6.68236C7.3496 16.10268 7.805 16.56035 7.805 17.21513C7.805 17.88236 7.3496 18.33776 6.68236 18.33776H4.81438Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M2.31773 11.01324H8.60384C10.08558 11.01324 10.94196 10.17159 10.94196 8.71815V2.41739C10.94196 0.96396 10.08558 0.12231 8.60384 0.12231H2.31773C0.85638 0.12231 0 0.95377 0 2.41739V8.71815C0 10.18178 0.85638 11.01324 2.31773 11.01324Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M15.00422 11.13554H21.43529C22.94987 11.13554 23.82436 10.28596 23.82436 8.78723V2.34605C23.82436 0.85978 22.94987 0 21.43529 0H15.00422C13.48964 0 12.62533 0.85978 12.62533 2.34605V8.78723C12.62533 10.28596 13.48964 11.13554 15.00422 11.13554ZM15.0246 9.60091C14.44325 9.60091 14.1645 9.30743 14.1645 8.72835V2.41739C14.1645 1.82811 14.44325 1.53463 15.0246 1.53463H21.41491C22.00418 1.53463 22.27501 1.82811 22.27501 2.41739V8.72835C22.27501 9.30743 22.00418 9.60091 21.41491 9.60091H15.0246Z"
+})));
+IconSliderHorizontalBelowSquareFillAndSquare.displayName = 'IconSliderHorizontalBelowSquareFillAndSquare';

@@ -1,0 +1,18 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconBattery100Bolt = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "28.90176",
+  height: props.height || "17.78014",
+  viewBox: "0 0 28.90176 17.78014",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M13.05174 15.5009 17.93993 9.3532C18.22084 8.97941 18.38168 8.57278 18.38168 8.15257C18.38168 7.17962 17.58203 6.39469 16.59888 6.39469H15.21196L16.31093 3.44331C16.46478 3.02004 16.47914 2.62498 16.39317 2.27923H20.28147C21.94227 2.27923 23.36951 2.67914 24.37197 3.66913C25.36196 4.66931 25.75847 5.94814 25.75847 7.58852V10.19162C25.75847 11.832 25.36196 13.10856 24.37197 14.11101C23.36951 15.101 21.94227 15.5009 20.28147 15.5009H13.05174ZM5.4872 15.5009C3.8162 15.5009 2.39123 15.101 1.38878 14.11101C0.39652 13.11083 0 11.832 0 10.19162V7.55791C0 5.95267 0.39879 4.67385 1.39105 3.6714C2.39123 2.68141 3.82074 2.27923 5.45658 2.27923H12.7022L7.814 8.42694C7.53083 8.80072 7.37225 9.20736 7.37225 9.62757C7.37225 10.60052 8.17191 11.38545 9.15732 11.38545H10.53971L9.443 14.33684C9.28915 14.7601 9.27489 15.15516 9.361 15.5009ZM27.09614 11.4161V6.36404C27.86415 6.41161 28.90174 7.39937 28.90174 8.89007C28.90174 10.38076 27.86415 11.36852 27.09614 11.4161Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M8.69746 9.62757C8.69746 9.8711 8.90133 10.05005 9.15732 10.05005H12.45616L10.69571 14.7967C10.46465 15.41402 11.13519 15.76062 11.53163 15.2611L16.89109 8.54109C16.99079 8.40856 17.04628 8.27829 17.04628 8.15257C17.04628 7.90904 16.85033 7.73009 16.59888 7.73009H13.29778L15.05595 2.98344C15.28929 2.36613 14.62101 2.01953 14.22231 2.51904L8.86284 9.23905C8.76315 9.37158 8.69746 9.50185 8.69746 9.62757Z"
+})));
+IconBattery100Bolt.displayName = 'IconBattery100Bolt';

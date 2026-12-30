@@ -1,0 +1,20 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconInsetFilledTrailingthirdRectangleBadgeXmark = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "28.53754",
+  height: props.height || "21.16052",
+  viewBox: "0 0 28.53754 21.16052",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M16.7846 17.98198H3.06408C1.01722 17.98198 0 16.96022 0 14.95074V3.03352C0 1.02177 1.01722 0 3.06408 0H19.95337C21.99003 0 23.01744 1.01724 23.01744 3.03352V8.62692C22.76048 8.59452 22.49891 8.57782 22.23372 8.57782C21.96776 8.57782 21.70542 8.5947 21.44771 8.62745V3.10941C21.44771 2.09203 20.90504 1.57994 19.92844 1.57994H3.089C2.12148 1.57994 1.56974 2.09203 1.56974 3.10941V14.87259C1.56974 15.87977 2.12148 16.40205 3.089 16.40205H16.13624C16.28005 16.96111 16.50024 17.49176 16.7846 17.98198Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M6.514 15.07911H3.75601C3.14762 15.07911 2.90514 14.81398 2.90514 14.19312V3.78888C2.90514 3.15783 3.14762 2.90515 3.75601 2.90515H6.514C7.13485 2.90515 7.37734 3.15783 7.37734 3.78888V14.19312C7.37734 14.81398 7.13485 15.07911 6.514 15.07911Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M22.23372 19.82512C19.54673 19.82512 17.27777 17.57881 17.27777 14.86917C17.27777 12.14934 19.51616 9.91322 22.23372 9.91322C24.95354 9.91322 27.20213 12.15161 27.20213 14.86917C27.20213 17.59919 24.95354 19.82512 22.23372 19.82512ZM23.63849 17.18121C23.88994 17.43266 24.27958 17.38624 24.51518 17.15063C24.75871 16.90711 24.7972 16.52766 24.54349 16.27621L23.10587 14.8386L24.42569 13.51651C24.65675 13.27525 24.66129 12.89808 24.42569 12.67266C24.19008 12.45971 23.82083 12.45405 23.5943 12.67266L22.26202 13.99248L20.83913 12.56505C20.57522 12.30341 20.19577 12.35437 19.96017 12.58543C19.71664 12.82896 19.66796 13.21068 19.9296 13.47231L21.35703 14.89974L20.0474 16.21729C19.81633 16.45855 19.81406 16.83573 20.0474 17.06114C20.27281 17.28882 20.64206 17.28428 20.88332 17.06114L22.1986 15.74132Z"
+})));
+IconInsetFilledTrailingthirdRectangleBadgeXmark.displayName = 'IconInsetFilledTrailingthirdRectangleBadgeXmark';

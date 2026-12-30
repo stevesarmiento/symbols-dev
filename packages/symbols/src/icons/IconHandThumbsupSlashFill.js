@@ -1,0 +1,18 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconHandThumbsupSlashFill = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "22.08209",
+  height: props.height || "23.37684",
+  viewBox: "0 0 22.08209 23.37684",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M18.09536 16.71852 7.99424 6.62188C9.20365 5.05036 10.52782 3.27146 11.59148 1.21206C11.95623 0.48256 12.29606 0 13.00064 0C13.76526 0 14.3475 0.5324 14.3475 1.44201C14.3475 3.16154 12.71858 5.55508 12.71858 6.85663C12.71858 7.58159 13.30309 8.02112 14.16512 8.02112H17.59854C18.57045 8.02112 19.29542 8.79593 19.29542 9.73046C19.29542 10.29004 19.10057 10.73522 18.8004 10.97989C18.64294 11.12716 18.61349 11.22458 18.77094 11.3673C19.02808 11.59952 19.16288 12.08434 19.16288 12.53405C19.16288 13.17179 18.86044 13.72346 18.42772 13.96587C18.24308 14.07347 18.23062 14.20374 18.34049 14.351C18.55799 14.62287 18.68825 15.01027 18.68825 15.44753C18.68825 15.98474 18.44571 16.41963 18.09536 16.71852ZM4.86284 13.66115C4.86284 12.06262 5.1588 10.88273 5.76261 9.75191L15.8496 19.8274C15.302 19.92198 14.51271 19.98084 13.51038 19.98084H12.18618C7.65059 19.98084 4.86284 17.22709 4.86284 13.66115ZM0.05096 13.73592C0.05096 10.73522 1.74442 8.39379 3.91593 8.39379H4.40294L4.9327 8.92295C4.20913 9.99617 3.53201 11.56908 3.51952 13.64869C3.51498 15.84062 4.24679 17.76745 5.99471 19.05085H4.28068C1.86676 19.05085 0.05096 16.61993 0.05096 13.73592Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M19.47816 21.82848C19.77377 22.12181 20.25624 22.12181 20.53938 21.82848C20.82706 21.53061 20.83726 21.06059 20.53938 20.76499L2.67084 2.90663C2.37977 2.6133 1.89729 2.60876 1.59942 2.90663C1.31401 3.18977 1.31401 3.68471 1.59942 3.96785L19.47816 21.82848Z"
+})));
+IconHandThumbsupSlashFill.displayName = 'IconHandThumbsupSlashFill';

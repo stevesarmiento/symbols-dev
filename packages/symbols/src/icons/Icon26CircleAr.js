@@ -1,0 +1,18 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const Icon26CircleAr = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "19.92019",
+  height: props.height || "19.90773",
+  viewBox: "0 0 19.92019 19.90773",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M9.95386 19.90773C15.45471 19.90773 19.92018 15.45472 19.92018 9.95387C19.92018 4.45302 15.45471 0 9.95386 0C4.46547 0 0 4.45302 0 9.95387C0 15.45472 4.46547 19.90773 9.95386 19.90773ZM9.95386 18.25419C5.36586 18.25419 1.66146 14.54187 1.66146 9.95387C1.66146 5.36587 5.36586 1.65355 9.95386 1.65355C14.54413 1.65355 18.25644 5.36587 18.25644 9.95387C18.25644 14.54187 14.54413 18.25419 9.95386 18.25419Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M5.94601 14.00605C6.2575 14.00605 6.54065 13.78971 6.49307 13.3197L5.91072 8.58848C5.95041 8.64859 5.97763 8.69055 6.02413 8.73251C6.46253 9.09276 6.96551 9.25929 7.58743 9.25929C9.26174 9.25929 9.87459 7.8852 9.92443 6.49066C9.92443 6.13049 9.75795 5.87338 9.4023 5.87338C9.07498 5.87338 8.91076 6.08744 8.85979 6.39667C8.81903 7.28946 8.36359 7.92509 7.41302 7.92509C6.99951 7.92509 6.61545 7.78913 6.30388 7.53987C5.9844 7.27815 5.77142 6.87367 5.65246 6.36609C5.61508 6.1384 5.47123 5.87338 5.11333 5.87338C4.69766 5.87338 4.51078 6.17579 4.55609 6.59146L5.35593 13.38766C5.39896 13.74668 5.57792 14.00605 5.94601 14.00605ZM14.87496 14.00379C15.26571 14.00379 15.46505 13.7263 15.42994 13.3197L14.67655 6.61073C14.63124 6.23017 14.47495 5.99572 14.08646 5.99572H11.41506C11.00165 5.99572 10.67094 6.19733 10.67094 6.67415C10.67094 7.16343 11.02996 7.35258 11.41506 7.35258H13.61756L14.2928 13.38766C14.3381 13.76141 14.50686 14.00379 14.87496 14.00379Z"
+})));
+Icon26CircleAr.displayName = 'Icon26CircleAr';

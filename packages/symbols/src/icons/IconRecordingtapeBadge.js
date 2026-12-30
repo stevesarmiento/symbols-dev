@@ -1,0 +1,18 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconRecordingtapeBadge = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "32.91002",
+  height: props.height || "15.96984",
+  viewBox: "0 0 32.91002 15.96984",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M0 9.61147C0 6.09413 2.84105 3.25308 6.35838 3.25308C9.8859 3.25308 12.72923 6.09187 12.72923 9.61147C12.72923 11.4921 11.89188 13.18921 10.53903 14.30838H18.48331C17.13046 13.18921 16.29313 11.4921 16.29313 9.61147C16.29313 6.09413 19.14437 3.25308 22.66397 3.25308C23.01032 3.25308 23.35016 3.28065 23.68139 3.33371C23.54616 3.77079 23.47322 4.23451 23.47322 4.71444C23.47322 4.80246 23.47567 4.88994 23.48051 4.9768C23.21202 4.92919 22.93574 4.90436 22.65377 4.90436C20.05948 4.90436 17.95913 7.00698 17.95913 9.60128C17.95913 12.20576 20.05948 14.30838 22.65377 14.30838C25.24807 14.30838 27.36089 12.20576 27.36089 9.60128C27.36089 9.51927 27.35877 9.43777 27.3546 9.3568C27.62463 9.40563 27.9023 9.43113 28.18538 9.43113C28.46879 9.43113 28.74686 9.40562 29.01736 9.35677C29.02067 9.44124 29.02234 9.52615 29.02234 9.61147C29.02234 13.12879 26.1813 15.96985 22.66397 15.96985H6.35838C2.84332 15.96985 0 13.13106 0 9.61147ZM1.67166 9.60128C1.67166 12.20576 3.77428 14.30838 6.36858 14.30838C8.96286 14.30838 11.06322 12.20576 11.06322 9.60128C11.06322 7.00698 8.96286 4.90436 6.36858 4.90436C3.77428 4.90436 1.67166 7.00698 1.67166 9.60128Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M28.17519 8.09573C30.02953 8.09573 31.56441 6.57669 31.56441 4.71444C31.56441 2.85218 30.02953 1.32521 28.17519 1.32521C26.32313 1.32521 24.79617 2.85218 24.79617 4.71444C24.79617 6.57669 26.32313 8.09573 28.17519 8.09573Z"
+})));
+IconRecordingtapeBadge.displayName = 'IconRecordingtapeBadge';

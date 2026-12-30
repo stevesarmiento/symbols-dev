@@ -1,0 +1,16 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconNumberSignSquareFill = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "17.97179",
+  height: props.height || "17.98198",
+  viewBox: "0 0 17.97179 17.98198",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M3.06408 17.98198C1.02741 17.98198 0 16.96476 0 14.95074V3.03352C0 1.01724 1.02741 0 3.06408 0H14.90769C16.95456 0 17.97178 1.02177 17.97178 3.03352V14.95074C17.97178 16.96022 16.95456 17.98198 14.90769 17.98198ZM6.40149 13.90607C6.7877 13.90607 7.03008 13.69881 7.1105 13.31825L7.57836 11.16243H9.43742L9.03071 13.13364C8.94237 13.55497 9.23005 13.90607 9.64345 13.90607C10.06251 13.90607 10.32526 13.69881 10.40341 13.31825L10.85089 11.15224H11.89088C12.29183 11.15224 12.57496 10.85437 12.57496 10.47043C12.57496 10.13517 12.33486 9.87468 11.99961 9.87468H11.11819L11.54529 7.8389H12.6068C13.00775 7.8389 13.29089 7.54103 13.29089 7.15709C13.29089 6.81164 13.0406 6.56135 12.70534 6.56135H11.80804L12.21248 4.68982C12.28837 4.26623 11.99049 3.91513 11.56689 3.91513C11.17276 3.91513 10.91792 4.12239 10.83978 4.49276L10.40476 6.56135H8.53551L8.92976 4.68982C9.01017 4.27642 8.71796 3.91513 8.30682 3.91513C7.89796 3.91513 7.64539 4.12239 7.56724 4.49276L7.14242 6.56135H6.08089C5.69014 6.56135 5.407 6.85468 5.407 7.24316C5.407 7.58634 5.64711 7.8389 5.98236 7.8389H6.86947L6.44238 9.87468H5.36496C4.97422 9.87468 4.69107 10.16802 4.69107 10.5565C4.69107 10.90987 4.93118 11.15224 5.26644 11.15224H6.17281L5.76045 13.13364C5.68229 13.55497 5.98017 13.90607 6.40149 13.90607ZM7.75393 9.99699 8.21952 7.73471H10.24165L9.7636 9.99699Z"
+})));
+IconNumberSignSquareFill.displayName = 'IconNumberSignSquareFill';

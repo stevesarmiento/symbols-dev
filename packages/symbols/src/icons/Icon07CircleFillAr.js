@@ -1,0 +1,16 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const Icon07CircleFillAr = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "19.92019",
+  height: props.height || "19.90773",
+  viewBox: "0 0 19.92019 19.90773",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M9.95386 19.90773C4.46774 19.90773 0 15.43999 0 9.95387C0 4.46775 4.46774 0 9.95386 0C15.45016 0 19.92018 4.46775 19.92018 9.95387C19.92018 15.43999 15.45016 19.90773 9.95386 19.90773ZM11.34037 14.13743C11.91234 14.13743 12.21021 13.81237 12.34386 13.28343C12.58631 12.46436 12.80157 11.6804 13.02702 10.92136C13.21735 10.17932 13.43262 9.43728 13.65353 8.72355C13.84613 7.99851 14.25731 6.70726 14.30607 6.31855C14.31514 5.98214 14.07504 5.73634 13.72844 5.73634C13.5891 5.73634 13.27993 5.793 13.14855 6.24263C12.95821 6.94275 12.73956 7.65533 12.54923 8.35771C12.35662 9.06238 12.15382 9.76138 11.94084 10.4853C11.74823 11.18657 11.54543 11.87992 11.34037 12.58119C11.1455 11.87992 10.94269 11.18657 10.7399 10.4853C10.53937 9.7761 10.3343 9.06464 10.12358 8.35771C9.94117 7.65306 9.72026 6.93821 9.50954 6.22563C9.45177 5.93341 9.25016 5.73634 8.95002 5.73634C8.52981 5.73634 8.30217 6.0501 8.38486 6.48162C8.59331 7.26216 8.83687 8.00531 9.03741 8.72355C9.23794 9.43047 9.45092 10.17478 9.66391 10.92136L10.32442 13.28117C10.4626 13.78406 10.75821 14.13743 11.34037 14.13743ZM6.07744 11.01409C6.6506 11.01409 7.12746 10.52477 7.12746 9.95387C7.12746 9.4362 6.71402 8.90384 6.07744 8.90384C5.47823 8.90384 5.0274 9.37732 5.0274 9.95387C5.0274 10.64707 5.60053 11.01409 6.07744 11.01409Z"
+})));
+Icon07CircleFillAr.displayName = 'Icon07CircleFillAr';

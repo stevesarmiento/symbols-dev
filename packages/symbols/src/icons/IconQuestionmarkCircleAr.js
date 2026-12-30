@@ -1,0 +1,18 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconQuestionmarkCircleAr = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "19.92019",
+  height: props.height || "19.90773",
+  viewBox: "0 0 19.92019 19.90773",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M9.95386 19.90773C15.45471 19.90773 19.92018 15.45472 19.92018 9.95387C19.92018 4.45302 15.45471 0 9.95386 0C4.46547 0 0 4.45302 0 9.95387C0 15.45472 4.46547 19.90773 9.95386 19.90773ZM9.95386 18.25419C5.36586 18.25419 1.66146 14.54187 1.66146 9.95387C1.66146 5.36587 5.36586 1.65355 9.95386 1.65355C14.54413 1.65355 18.25644 5.36587 18.25644 9.95387C18.25644 14.54187 14.54413 18.25419 9.95386 18.25419Z"
+}), /*#__PURE__*/React.createElement("path", {
+  d: "M10.1385 11.97931C10.63683 11.97931 10.91432 11.71202 10.91432 11.19896C10.91432 11.16607 10.91432 11.11281 10.91432 11.07766C10.91432 10.12389 10.39896 9.60507 9.69884 9.11114C8.83899 8.51978 8.43347 8.19576 8.43347 7.53306C8.43347 6.78875 9.00787 6.28121 9.9029 6.28121C10.5499 6.28121 11.05637 6.60877 11.39497 7.18658L11.58297 7.41311C11.75623 7.65663 11.96237 7.80501 12.29763 7.80501C12.62042 7.80501 12.96925 7.57056 12.96925 7.13678C12.96925 6.96912 12.93867 6.81283 12.88318 6.64745C12.61588 5.75588 11.51597 4.96061 9.83721 4.96061C8.17883 4.96061 6.73236 5.83287 6.73236 7.45264C6.73236 8.62502 7.40402 9.19821 8.35448 9.81676C9.0274 10.27104 9.3525 10.6143 9.3525 11.15581C9.3525 11.19888 9.3525 11.23969 9.3525 11.28277C9.3525 11.66897 9.6481 11.97931 10.1385 11.97931ZM10.16115 14.89052C10.72409 14.89052 11.2168 14.42611 11.2168 13.87564C11.2168 13.31271 10.73429 12.86303 10.16115 12.86303C9.58349 12.86303 9.1157 13.30251 9.1157 13.87564C9.1157 14.43631 9.59369 14.89052 10.16115 14.89052Z"
+})));
+IconQuestionmarkCircleAr.displayName = 'IconQuestionmarkCircleAr';

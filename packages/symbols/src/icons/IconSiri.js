@@ -1,0 +1,16 @@
+function _extends() { _extends = Object.assign ? Object.assign.bind() : function (target) { for (var i = 1; i < arguments.length; i++) { var source = arguments[i]; for (var key in source) { if (Object.prototype.hasOwnProperty.call(source, key)) { target[key] = source[key]; } } } return target; }; return _extends.apply(this, arguments); }
+import React from 'react';
+export const IconSiri = /*#__PURE__*/React.forwardRef((props, ref) => /*#__PURE__*/React.createElement("svg", _extends({
+  ref: ref,
+  width: props.width || "19.93038",
+  height: props.height || "19.91792",
+  viewBox: "0 0 19.93038 19.91792",
+  fill: props.fill || "'none' || '#000000",
+  stroke: props.stroke || "none",
+  strokeWidth: props.strokeWidth || "2",
+  strokeLinecap: props.strokeLinecap || "round",
+  strokeLinejoin: props.strokeLinejoin || "round"
+}, props), /*#__PURE__*/React.createElement("path", {
+  d: "M9.95386 19.91792C15.45471 19.91792 19.93037 15.46491 19.93037 9.96406C19.93037 4.46321 15.45471 0 9.95386 0C4.46547 0 0 4.46321 0 9.96406C0 15.46491 4.46547 19.91792 9.95386 19.91792ZM9.95386 18.25419C5.37605 18.25419 1.51878 14.54187 1.51878 9.96406C1.51878 5.38625 5.37605 1.66375 9.95386 1.66375C14.53394 1.66375 18.45236 5.64331 18.45236 9.96406C18.45236 14.26215 14.53394 18.25419 9.95386 18.25419ZM4.77465 14.97547C7.4674 14.97547 9.6243 13.47328 11.44136 11.92467L10.33937 10.8861C8.69784 12.28975 6.91697 13.49746 4.77465 13.49746C2.77625 13.49746 1.51878 12.06896 1.51878 9.96406C1.51878 7.79575 2.71283 6.43066 4.77465 6.43066C7.00866 6.43066 8.85857 8.18657 10.71755 9.9606C12.60703 11.75721 14.47156 13.59231 16.77333 13.59231C18.5937 13.59231 19.93037 12.14915 19.93037 9.96406C19.93037 8.18788 18.52917 6.83425 16.72014 6.83425C15.38455 6.83425 14.17019 7.60686 12.8583 8.69335L13.96482 9.74438C15.20988 8.70774 15.95084 8.30207 16.72014 8.30207C17.73863 8.30207 18.45236 9.02145 18.45236 10.04786C18.45236 11.26688 17.71144 12.12449 16.63857 12.12449C15.10807 12.12449 13.65353 10.74922 11.92146 9.06699C9.97075 7.18085 7.69159 4.95265 4.77465 4.95265C1.93475 4.95265 0 6.98709 0 9.96406C0 12.82666 2.04913 14.97547 4.77465 14.97547Z"
+})));
+IconSiri.displayName = 'IconSiri';
