@@ -4,8 +4,10 @@ import { useState, useMemo } from "react";
 import { SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { useFavorites, useFavoritesHydration } from "@/stores/favorites";
-import { IconTrash, IconPaperclip, IconCheckmark } from "symbols-react";
-import * as Icons from "symbols-react";
+import { IconBookmarkFill, IconTrash, IconPaperclip, IconCheckmark } from "symbols-react";
+import { SymbolIcon } from "@/components/SymbolIcon";
+import { compositionSnippet, isComposed, parseBookmark } from "@/lib/composition";
+import { displayName } from "@/lib/symbols";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -28,9 +30,26 @@ export function FavoritesSidebar() {
     );
   }, [favorites, searchTerm, hasHydrated]);
 
-  const handleCopyIconName = (iconName: string) => {
-    navigator.clipboard.writeText(iconName);
-    setCopiedIcon(iconName);
+  // What a bookmark is called: the export name, plus what was added to it.
+  const labelOf = (key: string) => {
+    const bookmark = parseBookmark(key);
+    if (!bookmark) return key.replace("Icon", "");
+    const { symbol, composition } = bookmark;
+    const parts = [displayName(symbol)];
+    if (composition.contains) parts.push(`contains ${composition.contains}`);
+    if (composition.badge) parts.push(composition.badge === true ? "badge" : `badge ${composition.badge}`);
+    if (composition.slash) parts.push("slash");
+    return parts.join(" · ");
+  };
+
+  const handleCopyIconName = (key: string) => {
+    const bookmark = parseBookmark(key);
+    // A plain icon copies its export name. A composition copies the code that draws it.
+    const iconName = bookmark && !isComposed(bookmark.composition) ? bookmark.symbol.component : labelOf(key);
+    navigator.clipboard.writeText(
+      bookmark && isComposed(bookmark.composition) ? compositionSnippet(bookmark.symbol, bookmark.composition) : iconName,
+    );
+    setCopiedIcon(key);
     setTimeout(() => setCopiedIcon(null), 2000);
     
     toast(
@@ -51,7 +70,7 @@ export function FavoritesSidebar() {
       <div className="inline-flex items-center gap-2">
         <IconTrash className="fill-red-500 w-[16px] h-[16px]" />
         <p>
-          <span className="opacity-50">Removed</span> {iconName.replace('Icon', '')} <span className="opacity-50">from favorites</span>
+          <span className="opacity-50">Removed</span> {labelOf(iconName)} <span className="opacity-50">from favorites</span>
         </p>
       </div>
     );
@@ -61,10 +80,6 @@ export function FavoritesSidebar() {
     router.push(`/icon/${iconName}`);
   };
 
-  const getIconComponent = (iconName: string) => {
-    const IconComponent = Icons[iconName as keyof typeof Icons] as React.ComponentType<{ className?: string; width?: number; height?: number; }>;
-    return IconComponent;
-  };
 
   return (
     <SheetContent
@@ -92,7 +107,7 @@ export function FavoritesSidebar() {
             </div>
           ) : favorites.size === 0 ? (
             <div className="flex flex-col items-center justify-center pt-16 text-center text-muted-foreground">
-              <Icons.IconBookmarkFill className="h-8 w-8 mx-auto mb-2 fill-white/20" />
+              <IconBookmarkFill className="h-8 w-8 mx-auto mb-2 fill-white/20" />
               <p className="text-md font-diatype-medium">No bookmarks yet</p>
               <p className="text-xs mt-1 font-berkeley-mono text-pretty opacity-50">Click the bookmark on any <br />icon to add it here</p>
             </div>
@@ -103,7 +118,7 @@ export function FavoritesSidebar() {
           ) : (
             <ul className="space-y-1">
               {filteredFavorites.map((iconName: string) => {
-                const IconComponent = getIconComponent(iconName);
+                const bookmark = parseBookmark(iconName);
 
                 return (
                   <li key={iconName} className="group/menu-item relative">
@@ -114,9 +129,11 @@ export function FavoritesSidebar() {
                         className="group w-full rounded-xl p-3 pr-16 text-left hover:bg-zinc-800/30 transition-all duration-200"
                       >
                         <div className="flex items-center gap-3 w-full">
-                          {IconComponent && (
+                          {bookmark && (
                             <div className="flex-shrink-0">
-                              <IconComponent
+                              <SymbolIcon
+                                name={bookmark.symbol.name}
+                                composition={bookmark.composition}
                                 className="h-5 w-5 fill-current transition-colors duration-200 group-hover:fill-zinc-200"
                                 width={20}
                                 height={20}
@@ -126,7 +143,7 @@ export function FavoritesSidebar() {
 
                           <div className="flex-1 min-w-0">
                             <p className="truncate text-xs text-zinc-400 transition-colors duration-200 group-hover:text-white">
-                              {iconName.replace("Icon", "")}
+                              {labelOf(iconName)}
                             </p>
                           </div>
                         </div>

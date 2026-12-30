@@ -1,0 +1,109 @@
+import type { SymbolMetadata, SymbolName } from "@/lib/symbols";
+import { getSymbol, getSymbolByComponent } from "@/lib/symbols";
+
+export const BADGE_POSITIONS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
+export type BadgePosition = (typeof BADGE_POSITIONS)[number];
+
+export interface Composition {
+  /** A symbol name, or `true` for a plain dot. */
+  badge?: SymbolName | true;
+  badgePosition?: BadgePosition;
+  slash?: boolean;
+  contains?: SymbolName;
+}
+
+/** Symbols with a usage notice are shown as drawn: they take no composition and join none. */
+export function isComposable(symbol: SymbolMetadata | undefined): symbol is SymbolMetadata {
+  return !!symbol && !symbol.notice;
+}
+
+export function isComposed(composition: Composition) {
+  return !!(composition.badge || composition.slash || composition.contains);
+}
+
+/** Drops whatever the symbol cannot take, so what is left always renders and type-checks. */
+export function sanitizeComposition(symbol: SymbolMetadata, composition: Composition): Composition {
+  if (!isComposable(symbol)) return {};
+  const clean: Composition = {};
+  if (composition.badge === true) clean.badge = true;
+  else if (composition.badge && isComposable(getSymbol(composition.badge))) clean.badge = composition.badge;
+  if (clean.badge && composition.badgePosition && composition.badgePosition !== "bottom-right") {
+    if (BADGE_POSITIONS.includes(composition.badgePosition)) clean.badgePosition = composition.badgePosition;
+  }
+  if (composition.slash) clean.slash = true;
+  if (symbol.container && composition.contains && isComposable(getSymbol(composition.contains))) {
+    clean.contains = composition.contains;
+  }
+  return clean;
+}
+
+interface Params {
+  get(name: string): string | null;
+}
+
+export function compositionFromParams(symbol: SymbolMetadata, params: Params): Composition {
+  const badge = params.get("badge");
+  return sanitizeComposition(symbol, {
+    badge: badge === "dot" ? true : ((badge ?? undefined) as SymbolName | undefined),
+    badgePosition: (params.get("at") ?? undefined) as BadgePosition | undefined,
+    slash: params.get("slash") === "1",
+    contains: (params.get("contains") ?? undefined) as SymbolName | undefined,
+  });
+}
+
+export function compositionToQuery(composition: Composition) {
+  const params = new URLSearchParams();
+  if (composition.badge) params.set("badge", composition.badge === true ? "dot" : composition.badge);
+  if (composition.badge && composition.badgePosition) params.set("at", composition.badgePosition);
+  if (composition.slash) params.set("slash", "1");
+  if (composition.contains) params.set("contains", composition.contains);
+  return params.toString();
+}
+
+/**
+ * A bookmark is an export name, optionally followed by a composition: `IconFolder` or
+ * `IconFolder?badge=plus&slash=1`. It is also the path of the icon's page under `/icon/`.
+ */
+export function bookmarkKey(symbol: SymbolMetadata, composition: Composition = {}) {
+  const query = compositionToQuery(sanitizeComposition(symbol, composition));
+  return query ? `${symbol.component}?${query}` : symbol.component;
+}
+
+export function parseBookmark(key: string) {
+  const [component, query = ""] = key.split("?");
+  const symbol = getSymbolByComponent(component);
+  if (!symbol) return undefined;
+  return { symbol, composition: compositionFromParams(symbol, new URLSearchParams(query)) };
+}
+
+/** How to write the composition with imported icons. */
+export function compositionSnippet(symbol: SymbolMetadata, composition: Composition) {
+  const badge = typeof composition.badge === "string" ? getSymbol(composition.badge) : undefined;
+  const contents = composition.contains ? getSymbol(composition.contains) : undefined;
+  const imports = Array.from(new Set([symbol, badge, contents].filter(Boolean).map((entry) => entry!.component)));
+
+  const props: string[] = [];
+  if (contents) props.push(`contains={${contents.component}}`);
+  if (badge) props.push(`badge={${badge.component}}`);
+  else if (composition.badge === true) props.push("badge");
+  if (composition.badge && composition.badgePosition) props.push(`badgePosition="${composition.badgePosition}"`);
+  if (composition.slash) props.push("slash");
+
+  const named: string[] = [`name="${symbol.name}"`];
+  if (contents) named.push(`contains="${contents.name}"`);
+  if (badge) named.push(`badge="${badge.name}"`);
+  else if (composition.badge === true) named.push("badge");
+  if (composition.badge && composition.badgePosition) named.push(`badgePosition="${composition.badgePosition}"`);
+  if (composition.slash) named.push("slash");
+
+  return `import { ${imports.join(", ")} } from "symbols-react";
+
+export function Example() {
+  return <${symbol.component} ${props.join(" ")} />;
+}
+
+// Or by name, loaded on demand:
+// import { Icon } from "symbols-react/dynamic";
+// <Icon ${named.join(" ")} />
+`;
+}

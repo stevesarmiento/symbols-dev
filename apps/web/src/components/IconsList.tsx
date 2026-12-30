@@ -8,6 +8,8 @@ import {
 } from "@/components/ui/tooltip"
 import { toast } from "sonner"
 import { useRouter } from 'next/navigation';
+import { SymbolIcon } from "@/components/SymbolIcon";
+import { displayName, type SymbolMetadata } from "@/lib/symbols";
 
 export interface IconProps {
     className?: string;
@@ -17,7 +19,7 @@ export interface IconProps {
 }
 
 interface IconsListProps {
-    filteredIcons: [string, React.ComponentType<IconProps>][];
+    filteredIcons: readonly SymbolMetadata[];
     loadMoreRef: (node?: Element | null) => void;
 }
 
@@ -75,14 +77,16 @@ const IconsList: React.FC<IconsListProps> = ({ filteredIcons, loadMoreRef }) => 
             animate="visible"
             
         >
-            {filteredIcons.map(([name, Icon], index) => (
+            {filteredIcons.map((symbol, index) => {
+                const name = symbol.component;
+                return (
                 <div
-                    key={name}
+                    key={symbol.name}
                     className="flex flex-col justify-center border-r border-b border-white/5 p-0"
                 >
                     <button
                         type="button"
-                        aria-label={`View ${name.replace('Icon', '')} icon`}
+                        aria-label={`View ${displayName(symbol)} icon`}
                         className="group cursor-pointer h-[130px] w-full flex justify-center items-center hover:bg-white/5 transition-all duration-150 ease-in-out"
                         onClick={() => handleIconClick(name)}
                         style={{
@@ -90,10 +94,10 @@ const IconsList: React.FC<IconsListProps> = ({ filteredIcons, loadMoreRef }) => 
                             backgroundSize: '32px 32px',
                           }}
                     >
-                        <Icon className="group-hover:scale-125 transition-all duration-150 ease-in-out fill-white" width={35} height={35} />
+                        <SymbolIcon name={symbol.name} className="group-hover:scale-125 transition-all duration-150 ease-in-out fill-white" width={35} height={35} />
                     </button>
                     <div className="inline-flex justify-between items-center border-t border-white/5 p-2">
-                        <span className="text-xs text-white/50 font-mono fade-out">{name.replace('Icon', '')}</span>
+                        <span className="text-xs text-white/50 font-mono fade-out" title={symbol.name}>{displayName(symbol)}</span>
                             <Tooltip delayDuration={0}>
                                 <TooltipTrigger asChild>
                                     <button
@@ -118,7 +122,8 @@ const IconsList: React.FC<IconsListProps> = ({ filteredIcons, loadMoreRef }) => 
                             </Tooltip>
                     </div>
                 </div>
-            ))}
+                );
+            })}
             <div ref={loadMoreRef} className="col-span-full h-20" />
         </motion.div>
     );

@@ -2,8 +2,10 @@
 
 import React, { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { IconProps } from '@/components/IconsList'
-import * as Icons from 'symbols-react'
+import { search } from 'symbols-react/search'
+import { IconCursorarrowRays, IconEnvelopeFill, IconPaperplaneFill } from 'symbols-react'
+import { SymbolIcon } from '@/components/SymbolIcon'
+import { BROWSABLE, SYMBOL_COUNT_LABEL, displayName, type SymbolMetadata } from '@/lib/symbols'
 import {
   Command,
   CommandEmpty,
@@ -14,7 +16,6 @@ import {
 } from '@/components/ui/command'
 import { motion, AnimatePresence } from "motion/react";
 import { TextShimmer } from "@/components/ui/text-shimmer";
-import { IconCursorarrowRays } from 'symbols-react'
 
 interface CommandSearchProps {
   initialValue?: string;
@@ -22,7 +23,7 @@ interface CommandSearchProps {
 
 export function CommandSearch({ initialValue }: CommandSearchProps) {
     const [inputValue, setInputValue] = useState(initialValue || "")
-    const [icons, setIcons] = useState<[string, React.ComponentType<IconProps>][]>([])
+    const [icons, setIcons] = useState<SymbolMetadata[]>([])
     const router = useRouter()
 
     const updateFilteredIcons = useCallback((currentVal: string) => {
@@ -30,13 +31,8 @@ export function CommandSearch({ initialValue }: CommandSearchProps) {
             setIcons([]);
             return;
         }
-        const iconEntries = Object.entries(Icons)
-          .filter(([name]) => 
-            name.startsWith('Icon') && 
-            name.toLowerCase().includes(currentVal.toLowerCase())
-          )
-          .slice(0, 100)
-        setIcons(iconEntries)
+        // Ranked by name and by meaning: "settings" finds the gear.
+        setIcons(search(currentVal, { limit: 100 }))
     }, []);
 
     useEffect(() => {
@@ -56,10 +52,8 @@ export function CommandSearch({ initialValue }: CommandSearchProps) {
     };
 
     const handleRandomIcon = useCallback(() => {
-        const iconNames = Object.keys(Icons).filter(name => name.startsWith('Icon'));
-        if (iconNames.length === 0) return;
-        const randomIcon = iconNames[Math.floor(Math.random() * iconNames.length)];
-        router.push(`/icon/${randomIcon}`);
+        const randomIcon = BROWSABLE[Math.floor(Math.random() * BROWSABLE.length)];
+        router.push(`/icon/${randomIcon.component}`);
     }, [router]);
 
   return (
@@ -73,10 +67,11 @@ export function CommandSearch({ initialValue }: CommandSearchProps) {
           mass: 0.3,
         }}
       >
-        <Command className="h-auto w-full transform-origin-top">
+        {/* Results are already ranked by search(), so cmdk must not filter them by name again. */}
+        <Command shouldFilter={false} className="h-auto w-full transform-origin-top">
           <CommandInput 
             className="text-sm font-berkeley-mono"
-            placeholder="Search over 9,700 symbols..."
+            placeholder={`Search ${SYMBOL_COUNT_LABEL} symbols by name or meaning...`}
             value={inputValue}
             onValueChange={handleInputChange}
           />
@@ -121,7 +116,7 @@ export function CommandSearch({ initialValue }: CommandSearchProps) {
                   <CommandEmpty className="p-6 text-center">
                     <div className="flex flex-col items-center gap-3">
                       <div className="bg-zinc-800/50 w-12 h-12 rounded-full flex items-center justify-center">
-                        <Icons.IconEnvelopeFill className="h-6 w-6 fill-zinc-400" />
+                        <IconEnvelopeFill className="h-6 w-6 fill-zinc-400" />
                       </div>
                       <div className="space-y-2">
                         <h3 className="text-sm font-medium text-white">Symbol not found?</h3>
@@ -133,22 +128,22 @@ export function CommandSearch({ initialValue }: CommandSearchProps) {
                         href="mailto:sarmiento.steven@gmail.com?subject=Symbol Request&body=Hi! I'd like to request the following symbol to be added to the library:"
                         className="inline-flex items-center gap-2 px-3 py-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors duration-150 active:scale-[0.98]"
                       >
-                        <Icons.IconPaperplaneFill className="h-3 w-3 fill-current" />
+                        <IconPaperplaneFill className="h-3 w-3 fill-current" />
                         Request Symbol
                       </a>
                     </div>
                   </CommandEmpty>
                   {icons.length > 0 && (
                     <CommandGroup heading="Icons" className="p-1 text-white/80">
-                      {icons.map(([name, IconComponent]) => (
+                      {icons.map((symbol) => (
                         <CommandItem
-                          key={name}
-                          value={name}
-                          onSelect={() => handleIconSelect(name)}
+                          key={symbol.name}
+                          value={symbol.component}
+                          onSelect={() => handleIconSelect(symbol.component)}
                           className="flex items-center gap-2 px-2 py-1.5 rounded-sm hover:bg-zinc-800 active:scale-[0.98] transition-all duration-150"
                         >
-                          <IconComponent className="h-4 w-4 fill-current" />
-                          <span>{name.replace('Icon', '')}</span>
+                          <SymbolIcon name={symbol.name} className="h-4 w-4 fill-current" />
+                          <span>{displayName(symbol)}</span>
                         </CommandItem>
                       ))}
                     </CommandGroup>

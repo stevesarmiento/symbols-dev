@@ -4,6 +4,7 @@ import {
     IconTypescriptLogo,
     IconBooksVertical,
   } from 'symbols-react';
+  import { SYMBOL_COUNT_LABEL } from '@/lib/symbols';
   
   export function EmptyStateContent() {
     const features = [
@@ -23,7 +24,7 @@ import {
         icon: <IconTypescriptLogo className="w-5 h-5 fill-current text-purple-500" />
       },
       {
-        title: "9,700+ Symbols",
+        title: `${SYMBOL_COUNT_LABEL} Symbols`,
         description: "Logos, symbols, and so much more.",
         icon: <IconBooksVertical className="w-5 h-5 fill-current text-yellow-500" />
       },

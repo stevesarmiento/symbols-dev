@@ -1,24 +1,21 @@
 import React from "react";
 import { IconHeader } from "@/components/IconHeader";
 
-interface IconProps {
-  className?: string;
-  width?: number | string;
-  height?: number | string;
-  fill?: string;
-}
-
 interface IconDisplayProps {
   iconName: string;
-  IconComponent: React.ComponentType<IconProps>;
-  size: number;
-  fillColor: string;
+  /** Dotted symbol name, shown beside the export name. */
+  symbolName: string;
+  /** What the bookmark button saves: the icon, with anything composed onto it. */
+  bookmarkKey: string;
+  icon: React.ReactNode;
+  /** Controls shown under the icon. */
+  children?: React.ReactNode;
 }
 
-export function IconDisplay({ iconName, IconComponent, size, fillColor }: IconDisplayProps) {
+export function IconDisplay({ iconName, symbolName, bookmarkKey, icon, children }: IconDisplayProps) {
   return (
-    <div className="h-[calc(100dvh-6rem)]">
-      <div className="relative flex h-full w-full items-center justify-center overflow-hidden p-10">
+    <div className="min-h-[calc(100dvh-6rem)]">
+      <div className="relative flex min-h-[calc(100dvh-6rem)] w-full items-center justify-center overflow-hidden p-10">
         {/* Anchor the frame to the content box (so it doesn't drift) */}
         <div className="relative px-12 py-10">
           {/* Frame lines: positioned at the content box edges, but extend full width/height */}
@@ -93,7 +90,7 @@ export function IconDisplay({ iconName, IconComponent, size, fillColor }: IconDi
 
           {/* Centered icon content */}
           <div className="relative z-10 flex flex-col items-center justify-center">
-            <IconHeader iconName={iconName} />
+            <IconHeader iconName={iconName} symbolName={symbolName} bookmarkKey={bookmarkKey} />
 
             <div
               className="group inline-flex items-center justify-center overflow-hidden rounded-[60px] border border-zinc-800/50 bg-neutral-800/30 p-4 shadow-lg cursor-pointer corner-squircle"
@@ -103,13 +100,10 @@ export function IconDisplay({ iconName, IconComponent, size, fillColor }: IconDi
                 backgroundSize: "32px 32px",
               }}
             >
-              <IconComponent
-                width={size}
-                height={size}
-                fill={fillColor}
-                className="transition-all duration-300 group-hover:scale-110 active:scale-100 transition-all duration-75 ease-in-out p-8"
-              />
+              {icon}
             </div>
+
+            {children}
           </div>
         </div>
       </div>

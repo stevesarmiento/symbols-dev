@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { IconHeartFill, IconHeartTextSquare, IconHeartTextSquareFill, IconMagnifyingglass, IconSquareStack3dDownForwardFill } from "symbols-react";
+import { IconBookFill, IconHeartFill, IconSquareStack3dDownForwardFill } from "symbols-react";
 
 import { FavoritesSheetTrigger } from "@/components/FavoritesSheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -45,6 +45,20 @@ export function HomeNavBar() {
             </TooltipTrigger>
             <TooltipContent side="bottom" className="bg-zinc-900 text-xs text-white">
               <p>Dashboard</p>
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip delayDuration={0}>
+            <TooltipTrigger asChild>
+              <Link
+                href="/docs"
+                aria-label="Docs"
+                className="group flex items-center justify-center size-7 rounded-lg p-0 transition-all duration-150 ease-in-out hover:bg-white/10 hover:scale-95"
+              >
+                <IconBookFill className="size-4.5 fill-white/50 group-hover:fill-blue-400" />
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="bg-zinc-900 text-xs text-white">
+              <p>Docs</p>
             </TooltipContent>
           </Tooltip>
           <div className="h-[20px] w-[2px] rounded-full bg-zinc-800" />

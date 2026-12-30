@@ -1,15 +1,19 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
-import * as Icons from 'symbols-react';
 import { motion } from "motion/react";
+import { SymbolIcon } from "@/components/SymbolIcon";
+import { BROWSABLE } from "@/lib/symbols";
+
+// The grid repeats a small random set, so a page view loads a few dozen icons, not thousands.
+const POOL_SIZE = 48;
 
 const BackgroundIconGrid = () => {
   const [gridDimensions, setGridDimensions] = useState({ rows: 0, cols: 0 });
   
-  // Get all available icons
-  const allIcons = useMemo(() => {
-    return Object.entries(Icons).filter(([name]) => name.startsWith('Icon'));
+  // A different handful of icons on every visit.
+  const pool = useMemo(() => {
+    return Array.from({ length: POOL_SIZE }, () => BROWSABLE[Math.floor(Math.random() * BROWSABLE.length)]);
   }, []);
 
   // Calculate grid dimensions based on viewport
@@ -34,17 +38,16 @@ const BackgroundIconGrid = () => {
     const icons = [];
     
     for (let i = 0; i < totalCells; i++) {
-      const randomIcon = allIcons[Math.floor(Math.random() * allIcons.length)];
+      const randomIcon = pool[Math.floor(Math.random() * pool.length)];
       icons.push({
         id: i,
-        name: randomIcon[0],
-        Component: randomIcon[1],
+        name: randomIcon.name,
         delay: Math.random() * 2, // Random animation delay
       });
     }
     
     return icons;
-  }, [gridDimensions, allIcons]);
+  }, [gridDimensions, pool]);
 
   if (gridDimensions.rows === 0 || gridDimensions.cols === 0) {
     return null;
@@ -65,7 +68,7 @@ const BackgroundIconGrid = () => {
           transform: 'translate(-16px, -16px)', // Adjusted offset for smaller cells
         }}
       >
-        {gridIcons.map(({ id, Component, delay }) => (
+        {gridIcons.map(({ id, name, delay }) => (
           <motion.div
             key={id}
             className="flex items-center justify-center"
@@ -79,7 +82,8 @@ const BackgroundIconGrid = () => {
                 delay: delay,
             }}
           >
-            <Component 
+            <SymbolIcon
+              name={name}
               className="w-4 h-4 fill-white/20" 
               width={16} 
               height={16} 
