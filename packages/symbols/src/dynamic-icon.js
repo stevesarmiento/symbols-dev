@@ -59,10 +59,10 @@ export const Icon = React.forwardRef(function Icon({ name, badge, contains, fall
   let placeholder = fallback;
   if (placeholder === undefined) {
     // Holds the icon's place in the line until the artwork arrives.
-    const sized = props.width !== undefined || props.height !== undefined;
+    const sized = props.width !== undefined || props.height !== undefined || props.size !== undefined;
     placeholder = h("svg", {
-      width: sized ? props.width : "1em",
-      height: sized ? props.height : "1em",
+      width: sized ? (props.width ?? props.size) : "1em",
+      height: sized ? (props.height ?? props.size) : "1em",
       className: props.className,
       style: props.style,
       "aria-hidden": true,

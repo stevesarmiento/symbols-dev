@@ -68,7 +68,7 @@ export function IconWorkbench({ symbol, componentCode, initialQuery }: IconWorkb
       // Named after the page's symbol, like the file it is shown in, whatever was composed onto it.
       const code = composedComponentCode(symbol.component, svg, [
         "The same icon with symbols-react:",
-        `  ${usage.importLine}`,
+        ...usage.importLines.map((line) => `  ${line}`),
         `  ${usage.element}`,
       ]);
       setDrawnCode((current) => (current?.query === query && current.code === code ? current : { query, code }));

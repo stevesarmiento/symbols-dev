@@ -31,10 +31,12 @@ Use a static import when the icon is known while writing the code. Use `Icon` fr
 
 ## Props
 
-Icons render one `<svg>` and take every SVG prop, plus a ref.
+Icons render one `<svg>` and take every SVG prop, plus a ref. The package needs React 18 or newer.
 
 - Colour: `currentColor` by default. Set `fill`, a `className` (`fill-red-500` or `text-red-500`), or `style`.
 - Size: 1em-based by default, so icons follow `font-size`. Set `width`/`height`, or a class such as `size-4`.
+- `size={20}` draws the icon in a square box, fitted and centred. Use it when icons of different shapes must line up, as in a toolbar.
+- `stroke` has no defaults: set `strokeWidth` with it.
 - Accessibility: `aria-hidden` by default. Give `aria-label` for an icon that stands alone.
 - Do not wrap icons in a `<span>` to size or colour them.
 
@@ -60,7 +62,6 @@ Rules, enforced by the types:
 - `contains` exists only on containers. There are {{containers}} of them: {{containerNames}}.
 - `badgePosition` is `"top-left" | "top-right" | "bottom-left" | "bottom-right"`.
 - {{restricted}} symbols carry a usage notice from Apple (`notice` in the metadata) and must be shown as drawn. They take no `badge`, `slash` or `contains`, and cannot be used as a badge or as contents.
-- Composition needs React 18 or newer.
 
 ## Direction and language
 
@@ -75,6 +76,8 @@ import { IconTextBubble } from "symbols-react/localized/text.bubble";
 
 `dir` is accepted only where a mirrored drawing exists. `locales` in the metadata lists what a symbol has.
 
+Do not import a drawing for one language from the package root (`Icon0CircleAr`, `IconTextBubbleRtl`): those exports are deprecated. In the metadata they are the symbols with `localizes`. To use one as a badge or as contents, import it from `symbols-react/icons/<name>`.
+
 ## Metadata
 
 ```js
@@ -84,7 +87,7 @@ import { symbols, categories } from "symbols-react/metadata";
 
 Categories: {{categories}}.
 
-A symbol with `aliasOf` is a deprecated name that still works. Use the name it points to.
+A symbol with `aliasOf` is a deprecated name that still works. Use the name it points to. Deprecated names will be removed in 3.0.
 
 ## Your own icons
 

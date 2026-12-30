@@ -36,6 +36,8 @@ export const usage = (
     <IconFolder />
     <IconFolder ref={ref} width={24} height="1.5em" className="text-red-500" fill="red" aria-label="Folder" />
     <IconFolderBadgePlus stroke="currentColor" strokeWidth={1} onClick={() => {}} />
+    <IconFolder size={24} />
+    <IconFolder size="1.5em" badge={IconPlus} />
     <IconSharedWithYouCircleSlash />
   </>
 );
@@ -73,7 +75,7 @@ export const localized = (
   <>
     <LocalizedIconTextBubble dir="rtl" />
     <LocalizedIconTextBubble locale={locale} className="size-4" slash ref={ref} />
-    <LocalizedIcon0Circle locale="hi" badge={IconPlus} />
+    <LocalizedIcon0Circle locale="hi" badge={IconPlus} size={24} />
     {/* @ts-expect-error this symbol has no right-to-left drawing, so it takes no direction */}
     <LocalizedIcon0Circle dir="rtl" />
     {/* @ts-expect-error icons from the package root are not localized */}
@@ -101,6 +103,7 @@ export const byName = (
     <Icon name="circle" contains="heart" fallback={null} />
     <Icon name={containerName} contains="heart" badge="plus" />
     <Icon name={anyName} width={16} />
+    <Icon name="heart" size={20} />
     <Icon name="iphone" />
     {search("heart", { limit: 5, category: "health" }).map((symbol) => (
       <Icon key={symbol.name} name={symbol.name} />

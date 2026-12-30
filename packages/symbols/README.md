@@ -27,9 +27,12 @@ Icons take the colour of the text around them and scale with its font size. Set 
 ```tsx
 <IconFolder className="size-6 text-blue-500" />
 <IconFolder width={24} height={24} fill="tomato" />
+<IconFolder size={24} />
 ```
 
-Every icon accepts the props of an `<svg>` element and forwards its ref. Icons are hidden from screen readers unless you pass `aria-label`, `aria-labelledby` or `role`.
+By default each icon keeps its own shape and its size relative to the others: a folder is wider than a heart. `size` draws the icon in a square box instead, fitted and centred, so a row of different icons lines up. A number is in pixels, and `width` or `height` win over it.
+
+The package needs React 18 or later. Every icon accepts the props of an `<svg>` element and forwards its ref. Icons are hidden from screen readers unless you pass `aria-label`, `aria-labelledby` or `role`.
 
 ### Composition
 
@@ -51,8 +54,6 @@ import { IconBell, IconCircleFill, IconFolder, IconHeartFill, IconPlus } from "s
 - **`contains`** places a symbol inside a container. A filled container has its contents cut out of it. Small symbols read better filled, so prefer the `Fill` variant of what goes inside.
 
 The types say what combines with what. `contains` exists only on the 66 icons with a measured opening, such as circles, squares, shields, folders and speech bubbles (`container: true` in the metadata). The 900 symbols that Apple restricts to referring to its own products, like `IconIphone`, are shown as drawn: they take no composition props and can't be used as a badge or placed in a container.
-
-Composed icons use React's `useId`, so they need React 18 or later.
 
 ### Direction and language
 
@@ -147,9 +148,19 @@ export const IconSquare = createIcon("my.square", 20, 20, "M0 0H20V20H0Z");
 Imports from `symbols-react` work as before, and every icon 1.x exported is still there. What changed is how icons look by default:
 
 - **Colour.** Icons use `currentColor`. In 1.x they were black unless you set `fill`.
-- **Size.** Icons size themselves in em, so they follow `font-size`. In 1.x they had a fixed pixel size. Anything with an explicit size is unaffected.
+- **Size.** Icons size themselves in em, so they follow `font-size`. In 1.x they had a fixed pixel size. Anything with both dimensions or a CSS size is unaffected.
+- **One dimension.** With only `width` or only `height` set, the other now follows the icon's proportions. In 1.x it stayed at the icon's natural pixel size, so `width={24}` alone now gives a larger icon.
+- **Stroke.** Setting `stroke` no longer adds `strokeWidth={2}` and round caps and joins. Pass them yourself if you relied on them.
+- **Screen readers.** Icons are `aria-hidden` unless you pass `aria-label`, `aria-labelledby` or `role`.
 - **Artwork.** Every symbol is regenerated from one set of sources, in one weight, at full opacity. In 1.x most icons were drawn at 85% opacity, and about 1,400 were in a heavier weight than the rest.
 - **Renamed symbols.** Names SF Symbols has since renamed still work and are marked `@deprecated` with their replacement.
+- **Language variants.** Root exports for one language or direction, such as `Icon0CircleAr` and `IconTextBubbleRtl`, still work and are marked `@deprecated`. Use the icon from `symbols-react/localized/<symbol.name>` with `locale` or `dir`. When you need that one drawing, as a badge for example, import it from `symbols-react/icons/0.circle.ar`.
+- **3.0.** Deprecated names will be removed: renamed symbols entirely, language variants from the package root.
+
+And what can stop an app from building:
+
+- **React 18.** React 16 and 17 are no longer supported.
+- **Deep imports.** `symbols-react/src/icons/IconHeart` is gone. Import `symbols-react/icons/heart`, or from the package root.
 - **ESM only.** The package no longer needs `transpilePackages` in Next.js.
 
 ## Development

@@ -105,9 +105,27 @@ export function compositionUsage(page: SymbolMetadata, pageComposition: Composit
   const { base: symbol, composition } = resolveDrawing(page, pageComposition);
   const badge = typeof composition.badge === "string" ? getSymbol(composition.badge) : undefined;
   const contents = composition.contains ? getSymbol(composition.contains) : undefined;
-  const imports = Array.from(new Set([symbol, badge, contents].filter(Boolean).map((entry) => entry!.component)));
+
+  // A drawing for one language is used through the localized icon, which picks it from a
+  // prop. As a badge or as contents it has to be the drawing itself, imported by its path.
+  const localized = symbol.localizes ? getSymbol(symbol.localizes) : undefined;
+  const drawn = localized ?? symbol;
+  const fromRoot = new Set<string>();
+  const importLines: string[] = [];
+  if (localized) importLines.push(`import { ${localized.component} } from "symbols-react/localized/${localized.name}";`);
+  else fromRoot.add(symbol.component);
+  for (const part of [badge, contents]) {
+    if (!part) continue;
+    if (part.localizes) importLines.push(`import { ${part.component} } from "symbols-react/icons/${part.name}";`);
+    else fromRoot.add(part.component);
+  }
+  if (fromRoot.size > 0) importLines.unshift(`import { ${Array.from(fromRoot).join(", ")} } from "symbols-react";`);
 
   const props: string[] = [];
+  if (localized) {
+    const code = symbol.name.slice(localized.name.length + 1);
+    props.push(code === "rtl" ? 'dir="rtl"' : `locale="${code}"`);
+  }
   const named: string[] = [`name="${symbol.name}"`];
   if (contents) {
     props.push(`contains={${contents.component}}`);
@@ -130,16 +148,16 @@ export function compositionUsage(page: SymbolMetadata, pageComposition: Composit
   }
 
   return {
-    importLine: `import { ${imports.join(", ")} } from "symbols-react";`,
-    element: `<${symbol.component} ${props.join(" ")} />`,
+    importLines: Array.from(new Set(importLines)),
+    element: `<${drawn.component} ${props.join(" ")} />`,
     namedElement: `<Icon ${named.join(" ")} />`,
   };
 }
 
 /** A short example that draws the composition with the package. */
 export function compositionSnippet(symbol: SymbolMetadata, composition: Composition) {
-  const { importLine, element, namedElement } = compositionUsage(symbol, composition);
-  return `${importLine}
+  const { importLines, element, namedElement } = compositionUsage(symbol, composition);
+  return `${importLines.join("\n")}
 
 export function Example() {
   return ${element};

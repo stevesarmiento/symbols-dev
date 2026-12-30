@@ -171,10 +171,23 @@ function traitsOf(symbol, containers) {
   return { extra: "", type: "ComposableIcon" };
 }
 
-function docComment(symbol, byName) {
+// `root` is true for the declaration in the package root, where a drawing for one
+// language is deprecated. Under `symbols-react/icons/` it stays, for use as a badge or contents.
+function docComment(symbol, byName, root = false) {
   const lines = [`\`${symbol.name}\`${symbol.since ? ` · SF Symbols ${symbol.since}` : ""}`];
   if (symbol.notice) lines.push("", symbol.notice);
-  if (symbol.aliasOf) lines.push("", `@deprecated Renamed to \`${symbol.aliasOf}\`. Use ${byName.get(symbol.aliasOf).component}.`);
+  if (symbol.aliasOf) {
+    lines.push("", `@deprecated Renamed to \`${symbol.aliasOf}\`. Use ${byName.get(symbol.aliasOf).component}.`);
+  } else if (root && symbol.localizes) {
+    // The localized icon picks this drawing from a prop.
+    const code = symbol.name.slice(symbol.localizes.length + 1);
+    const prop = code === "rtl" ? 'dir="rtl"' : `locale="${code}"`;
+    lines.push(
+      "",
+      `@deprecated Leaves the package root in 3.0. Use ${byName.get(symbol.localizes).component} from \`symbols-react/localized/${symbol.localizes}\` with \`${prop}\`, ` +
+        `or import this drawing from \`symbols-react/icons/${symbol.name}\`.`,
+    );
+  }
   return `/**\n${lines.map((line) => (line ? ` * ${line}` : " *")).join("\n")}\n */`;
 }
 
@@ -328,7 +341,7 @@ async function main() {
       `import type { ComposableIcon, ContainerIcon, IconComponent } from "./types.js";`,
       `export type { BadgePosition, ComposableIcon, CompositionProps, ContainerIcon, ContainerProps, DirectionProps, IconComponent, IconOpening, IconPath, IconProps, LocaleProps, LocalizedIcon } from "./types.js";`,
       "",
-      ...symbols.map((symbol) => `${docComment(symbol, byName)}\nexport declare const ${symbol.component}: ${symbol.traits.type};`),
+      ...symbols.map((symbol) => `${docComment(symbol, byName, true)}\nexport declare const ${symbol.component}: ${symbol.traits.type};`),
       ...legacy.map(
         ({ component, target }) =>
           `/**\n * \`${target.name}\`\n *\n * @deprecated Use ${target.component}.\n */\nexport declare const ${component}: ${target.traits.type};`,
@@ -437,7 +450,8 @@ async function main() {
   const artwork = symbols.filter((symbol) => !symbol.sameAs).length;
   console.log(
     `built ${symbols.length} symbols (${artwork} with artwork, ${symbols.length - artwork} re-exports, ` +
-      `${symbols.filter((symbol) => symbol.aliasOf).length} deprecated aliases, ${localized.length} localized), ${(pathBytes / 1e6).toFixed(1)} MB of path data`,
+      `${symbols.filter((symbol) => symbol.aliasOf).length} deprecated aliases, ${symbols.filter((symbol) => symbol.localizes).length} deprecated language variants, ` +
+      `${localized.length} localized), ${(pathBytes / 1e6).toFixed(1)} MB of path data`,
   );
 }
 

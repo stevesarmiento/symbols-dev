@@ -69,9 +69,12 @@ import { IconFolderBadgePlus } from "symbols-react";
 <IconFolderBadgePlus />   // 1em tall, currentColor
 <IconFolderBadgePlus className="size-5 text-blue-500" />
 <IconFolderBadgePlus width={24} fill="#ff3b30" aria-label="New folder" />
+<IconFolderBadgePlus size={24} />   // a 24px square box
 `}</Code>
         <p>
-          Icons take every SVG prop and a ref. They are hidden from screen readers unless you label them. Find
+          Icons take every SVG prop and a ref. They are hidden from screen readers unless you label them. Each
+          icon keeps its own shape, so a folder is wider than a heart: <Mono>size</Mono> draws it in a square box
+          instead, so a row of different icons lines up. The package needs React 18 or newer. Find
           names in the <Link href="/dashboard" className="text-blue-300 hover:text-blue-400">dashboard</Link>:
           the export name is the symbol name with each part capitalised, so <Mono>folder.badge.plus</Mono> is{" "}
           <Mono>IconFolderBadgePlus</Mono>.
@@ -129,7 +132,6 @@ import {
           The types allow only what can be drawn. <Mono>contains</Mono> exists on symbols with an opening, such as{" "}
           <Mono>circle</Mono>, <Mono>square</Mono>, <Mono>shield</Mono> and <Mono>folder</Mono>. Symbols that Apple
           asks to be shown unmodified, such as <Mono>iphone</Mono>, take no composition and cannot be used in one.
-          Composition needs React 18 or newer.
         </p>
       </Panel>
     ),

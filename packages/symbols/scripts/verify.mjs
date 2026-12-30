@@ -54,7 +54,13 @@ assert.doesNotMatch(render({ height: 24 }), /width=/, "one dimension leaves the 
 assert.match(render({ className: "size-4" }), /class="size-4"/);
 assert.match(render({ fill: "red" }), /fill="red"/);
 assert.doesNotMatch(render({ "aria-label": "Folder" }), /aria-hidden/, "labelled icons are exposed");
-assert.match(render({ stroke: "red" }), /stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/);
+assert.match(render({ size: 24 }), /width="24" height="24"/, "size gives a square box");
+assert.match(render({ size: "1.5em" }), /width="1\.5em" height="1\.5em"/);
+assert.match(render({ size: 24, width: 32 }), /width="32" fill="currentColor" height="24"/, "an explicit dimension wins over size");
+assert.doesNotMatch(render({ size: 24 }), /size=/, "size is not passed on to the <svg>");
+assert.match(render({ size: 24, badge: icons.IconPlus }), /^<svg viewBox="0 0 26\.34 19\.62" fill="currentColor" width="24" height="24"/, "and applies to composed icons");
+assert.match(render({ stroke: "red" }), /stroke="red"/);
+assert.doesNotMatch(render({ stroke: "red" }), /stroke-(width|linecap|linejoin)/, "a stroke comes with no defaults");
 assert.doesNotMatch(render({}), /stroke/);
 assert.equal(icons.IconFolder.displayName, "IconFolder");
 assert.equal(icons.Icon00CircleFill.displayName, "Icon00CircleFill");
@@ -115,6 +121,17 @@ assert.equal(compose(Icon0Circle, { locale: "hi", className: "size-4" }), compos
 assert.equal(compose(IconTextBubble, { dir: "rtl", slash: true }), compose(icons.IconTextBubbleRtl, { slash: true }), "and so does composition");
 assert.equal(IconTextBubble.displayName, "IconTextBubble");
 
+// A drawing for one language is deprecated in the package root, in favour of the localized
+// icon. Its own path stays, since a badge or contents has to be a drawing.
+const rootTypes = await fs.readFile(path.join(packageRoot, "dist/index.d.ts"), "utf8");
+assert.ok(rootTypes.includes('Use Icon0Circle from `symbols-react/localized/0.circle` with `locale="ar"`, or import this drawing from `symbols-react/icons/0.circle.ar`.\n */\nexport declare const Icon0CircleAr:'));
+assert.ok(rootTypes.includes('Use IconTextBubble from `symbols-react/localized/text.bubble` with `dir="rtl"`, or import this drawing from `symbols-react/icons/text.bubble.rtl`.\n */\nexport declare const IconTextBubbleRtl:'));
+assert.doesNotMatch(rootTypes.slice(rootTypes.indexOf("`0.circle`"), rootTypes.indexOf("export declare const Icon0Circle:")), /@deprecated/);
+assert.doesNotMatch(await fs.readFile(path.join(packageRoot, "dist/icons/0.circle.ar.d.ts"), "utf8"), /@deprecated/);
+const { Icon0CircleAr: arabicZero } = await import("symbols-react/icons/0.circle.ar");
+assert.equal(arabicZero, icons.Icon0CircleAr);
+assert.match(await fs.readFile(path.join(packageRoot, "dist/icons/doc.d.ts"), "utf8"), /@deprecated Renamed to `document`/);
+
 for (const symbol of symbols.filter((entry) => entry.locales)) {
   for (const code of symbol.locales) {
     const variant = symbols.find((entry) => entry.name === `${symbol.name}.${code}`);
@@ -149,6 +166,7 @@ await assert.rejects(loadIcon("constructor"), /no symbol named/);
 
 assert.equal(await named({ name: "heart" }), plain("IconHeart"));
 assert.equal(await named({ name: "heart", className: "size-4", fill: "red" }), compose(icons.IconHeart, { className: "size-4", fill: "red" }));
+assert.equal(await named({ name: "heart", size: 24 }), compose(icons.IconHeart, { size: 24 }));
 assert.equal(await named({ name: "folder", badge: "plus" }), compose(icons.IconFolder, { badge: icons.IconPlus }));
 assert.equal(await named({ name: "folder", badge: "plus", badgePosition: "top-left", slash: true }), compose(icons.IconFolder, { badge: icons.IconPlus, badgePosition: "top-left", slash: true }));
 assert.equal(await named({ name: "bell", badge: true }), compose(icons.IconBell, { badge: true }));
@@ -158,6 +176,11 @@ assert.equal(
   renderToStaticMarkup(createElement(Icon, { name: "airplane", className: "size-4" })).replace(/<!--[^>]*-->/g, "").replace(/<template[^>]*><\/template>/g, ""),
   '<svg width="1em" height="1em" class="size-4" aria-hidden="true"></svg>',
   "holds its place until the artwork loads",
+);
+assert.equal(
+  renderToStaticMarkup(createElement(Icon, { name: "airplane", size: 24 })).replace(/<!--[^>]*-->/g, "").replace(/<template[^>]*><\/template>/g, ""),
+  '<svg width="24" height="24" aria-hidden="true"></svg>',
+  "and takes the same size while it does",
 );
 
 await loadIcon("airplane");

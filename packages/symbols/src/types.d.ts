@@ -1,6 +1,12 @@
 import type * as React from "react";
 
 export interface IconProps extends React.SVGProps<SVGSVGElement> {
+  /**
+   * Draws the icon in a square box of this size, fitted and centred, so icons of
+   * different shapes line up in a row. A number is in pixels. `width` and `height`
+   * win over it. Without any of the three, the icon sizes itself from the font.
+   */
+  size?: number | string;
   /** Defaults to the artwork's width in em, so the icon scales with the text around it. */
   width?: number | string;
   /** Defaults to the artwork's height in em, so the icon scales with the text around it. */

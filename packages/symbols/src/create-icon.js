@@ -6,9 +6,6 @@ const h = React.createElement;
 // symbol is one em tall, and every icon keeps its size relative to the others.
 const UNITS_PER_EM = 20;
 
-// Applied only when a stroke is set, to match what 1.x rendered.
-const STROKE_DEFAULTS = { strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" };
-
 // Measured from SF Symbols' own badge, slash and enclosed variants.
 const LINE = 1.5; // weight of a regular stroke
 const GAP = 1.33; // clear space cut around a badge or slash
@@ -30,15 +27,19 @@ function pathsOf(symbol) {
 }
 
 // Props for the root <svg>, shared by plain and composed icons.
-function rootProps(props, ref, x, y, width, height) {
-  const stroked = props.stroke != null && props.stroke !== "none";
-  const svgProps = { viewBox: x + " " + y + " " + width + " " + height, ...(stroked ? STROKE_DEFAULTS : null), ...props, ref };
+function rootProps({ size, ...props }, ref, x, y, width, height) {
+  const svgProps = { viewBox: x + " " + y + " " + width + " " + height, ...props, ref };
 
   if (svgProps.fill == null) svgProps.fill = "currentColor";
 
-  // With neither dimension set, size from the font. With one set, leave the
-  // other to the browser, which keeps the viewBox's proportions.
-  if (props.width == null && props.height == null) {
+  if (size != null) {
+    // A square box. The drawing is fitted into it and centred, so icons of
+    // different shapes line up. An explicit width or height still wins.
+    if (props.width == null) svgProps.width = size;
+    if (props.height == null) svgProps.height = size;
+  } else if (props.width == null && props.height == null) {
+    // With neither dimension set, size from the font. With one set, leave the
+    // other to the browser, which keeps the viewBox's proportions.
     svgProps.width = em(width);
     svgProps.height = em(height);
   }
@@ -70,15 +71,12 @@ function weightAt(symbol, scale) {
   return symbol.name.includes(".fill") ? 0 : (LINE * (Math.pow(scale, 0.2) - scale)) / scale;
 }
 
-// React 18 and later give stable ids across server and client. Earlier versions get a counter.
-let fallbackIds = 0;
-const useSymbolId = React.useId || (() => React.useState(() => "symbol-" + ++fallbackIds)[0]);
-
 // An icon with a badge, a slash or another symbol inside it. Everything is drawn into
 // one mask and painted with one rectangle, so the result is a single shape in whatever
 // colour the icon has.
 function Composed({ symbol, forwardedRef, badge, badgePosition, slash, inner, ...props }) {
-  const id = useSymbolId();
+  // Stable across server and client.
+  const id = React.useId();
   const { width, height } = symbol;
   const layers = [h("g", null, pathsOf(symbol))];
   const box = [0, 0, width, height];
