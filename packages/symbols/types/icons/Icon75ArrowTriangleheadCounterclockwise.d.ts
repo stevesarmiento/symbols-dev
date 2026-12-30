@@ -1,1 +1,0 @@
-export const Icon75ArrowTriangleheadCounterclockwise: any;

@@ -1,1 +1,0 @@
-export const IconSquareResize: any;

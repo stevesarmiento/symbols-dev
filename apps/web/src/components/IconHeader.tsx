@@ -8,9 +8,13 @@ import { FavoritesButton } from "@/components/FavoritesButton";
 
 interface IconHeaderProps {
   iconName: string;
+  /** Dotted symbol name, such as `folder.badge.plus`. */
+  symbolName?: string;
+  /** What the bookmark button saves. Defaults to the icon alone. */
+  bookmarkKey?: string;
 }
 
-export function IconHeader({ iconName }: IconHeaderProps) {
+export function IconHeader({ iconName, symbolName, bookmarkKey = iconName }: IconHeaderProps) {
   const [hasCopiedIconName, setHasCopiedIconName] = useState(false);
 
   const handleCopyIconName = useCallback(() => {
@@ -37,10 +41,11 @@ export function IconHeader({ iconName }: IconHeaderProps) {
           <h1 className="text-lg font-diatype-bold break-all text-white">
           {iconName.replace('Icon', '').length > 22 ? `${iconName.replace('Icon', '').slice(0, 22)}...` : iconName.replace('Icon', '')}
           </h1>
-          <p className="text-white/30 mb-8 text-xs font-berkeley-mono">{iconName}</p>
+          <p className="text-white/30 text-xs font-berkeley-mono">{iconName}</p>
+          <p className="text-white/20 mb-8 text-xs font-berkeley-mono break-all">{symbolName}</p>
         </div>
         <div className="flex gap-1">
-          <FavoritesButton iconName={iconName} />
+          <FavoritesButton iconName={bookmarkKey} />
           <Tooltip delayDuration={0}>
             <TooltipTrigger asChild>
               <button

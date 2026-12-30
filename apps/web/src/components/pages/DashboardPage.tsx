@@ -1,36 +1,36 @@
 'use client'
 
-import { Suspense, useEffect, useMemo, useState } from "react";
-import type { ComponentType } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useInView } from "react-intersection-observer";
-import * as Icons from "symbols-react";
+import { search } from "symbols-react/search";
 
-import IconsList, { type IconProps } from "@/components/IconsList";
+import IconsList from "@/components/IconsList";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { getIconCategoryIds } from "@/lib/icon-categorization";
-import { ICON_CATEGORIES, type IconCategoryId } from "@/lib/icon-taxonomy";
+import { BROWSABLE, CATEGORIES, isCategory } from "@/lib/symbols";
 
 const ICONS_PER_PAGE = 60;
 
-type CategoryFilterId = IconCategoryId | "all";
+type CategoryFilterId = string;
 
-function normalizeSearch(value: string) {
-  return value.trim().toLowerCase();
-}
+const CATEGORY_COUNTS = (() => {
+  const counts: Record<string, number> = {};
+  for (const symbol of BROWSABLE) {
+    for (const id of symbol.categories) counts[id] = (counts[id] ?? 0) + 1;
+  }
+  return counts;
+})();
 
 function DashboardContent() {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const searchFromUrl = searchParams.get("search") ?? "";
+  // Typing stays responsive: the grid catches up when the keystrokes pause.
+  const deferredSearch = useDeferredValue(searchFromUrl);
   const rawCategoryFromUrl = searchParams.get("category");
-  const categoryFromUrl: CategoryFilterId =
-    rawCategoryFromUrl && ICON_CATEGORIES.some((c) => c.id === rawCategoryFromUrl)
-      ? (rawCategoryFromUrl as IconCategoryId)
-      : "all";
+  const categoryFromUrl: CategoryFilterId = isCategory(rawCategoryFromUrl) ? rawCategoryFromUrl : "all";
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<CategoryFilterId>(
     categoryFromUrl,
@@ -45,52 +45,18 @@ function DashboardContent() {
 
   useEffect(() => {
     setPage(1);
-  }, [searchFromUrl, selectedCategoryId]);
-
-  const { iconEntries, categoriesByName, categoryCounts } = useMemo(() => {
-    const allEntries = Object.entries(Icons).filter(([name]) => name.startsWith("Icon"));
-
-    const categoriesByName: Record<string, IconCategoryId[]> = {};
-    const categoryCounts: Record<IconCategoryId, number> = ICON_CATEGORIES.reduce(
-      (acc, category) => {
-        acc[category.id] = 0;
-        return acc;
-      },
-      {} as Record<IconCategoryId, number>,
-    );
-
-    for (const [iconName] of allEntries) {
-      const ids = getIconCategoryIds(iconName);
-      categoriesByName[iconName] = ids;
-      for (const id of ids) categoryCounts[id] += 1;
-    }
-
-    return { iconEntries: allEntries, categoriesByName, categoryCounts };
-  }, []);
+  }, [deferredSearch, selectedCategoryId]);
 
   const filteredIcons = useMemo(() => {
-    const search = normalizeSearch(searchFromUrl);
+    const query = deferredSearch.trim();
+    const category = selectedCategoryId === "all" ? undefined : selectedCategoryId;
 
-    return iconEntries.filter(([name]) => {
-      if (selectedCategoryId !== "all") {
-        const ids = categoriesByName[name] ?? [];
-        if (!ids.includes(selectedCategoryId)) return false;
-      }
+    // Ranked by how well each symbol matches, by name or by meaning.
+    if (query) return search(query, { category, limit: BROWSABLE.length });
+    return category ? BROWSABLE.filter((symbol) => symbol.categories.includes(category)) : BROWSABLE;
+  }, [deferredSearch, selectedCategoryId]);
 
-      if (!search) return true;
-
-      const lower = name.toLowerCase();
-      const withoutPrefix = lower.startsWith("icon") ? lower.slice("icon".length) : lower;
-      return lower.includes(search) || withoutPrefix.includes(search);
-    });
-  }, [categoriesByName, iconEntries, searchFromUrl, selectedCategoryId]);
-
-  const visibleIcons = useMemo(() => {
-    return filteredIcons.slice(0, page * ICONS_PER_PAGE) as [
-      string,
-      ComponentType<IconProps>,
-    ][];
-  }, [filteredIcons, page]);
+  const visibleIcons = useMemo(() => filteredIcons.slice(0, page * ICONS_PER_PAGE), [filteredIcons, page]);
 
   const hasMore = visibleIcons.length < filteredIcons.length;
 
@@ -109,14 +75,12 @@ function DashboardContent() {
     if (category !== "all") params.set("category", category);
 
     const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    // The History API updates useSearchParams without asking the server for the page again.
+    window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
   }
 
   function handleCategoryChange(next: string) {
-    const nextCategory =
-      next && ICON_CATEGORIES.some((c) => c.id === next)
-        ? (next as IconCategoryId)
-        : "all";
+    const nextCategory = isCategory(next) ? next : "all";
     setSelectedCategoryId(nextCategory);
     replaceParams({ category: nextCategory });
   }
@@ -141,13 +105,13 @@ function DashboardContent() {
                   <span className="flex items-center justify-between gap-2">
                     <span>All</span>
                     <span className="tabular-nums text-xs text-white/60">
-                      {iconEntries.length.toLocaleString()}
+                      {BROWSABLE.length.toLocaleString()}
                     </span>
                   </span>
                 </button>
 
                 <div className="mt-2 space-y-1">
-                  {ICON_CATEGORIES.map((category) => (
+                  {CATEGORIES.map((category) => (
                     <button
                       key={category.id}
                       type="button"
@@ -162,7 +126,7 @@ function DashboardContent() {
                       <span className="flex items-center justify-between gap-2">
                         <span>{category.label}</span>
                         <span className="tabular-nums text-xs text-white/60">
-                          {categoryCounts[category.id].toLocaleString()}
+                          {(CATEGORY_COUNTS[category.id] ?? 0).toLocaleString()}
                         </span>
                       </span>
                     </button>

@@ -1,1 +1,0 @@
-export const IconEyeTrianglebadgeExclamationmark: any;

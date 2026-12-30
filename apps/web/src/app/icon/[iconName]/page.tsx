@@ -1,8 +1,9 @@
 import React from "react";
-import * as Icons from "symbols-react";
 import Link from "next/link";
-import { IconDisplay } from "@/components/IconDisplay";
-import { IconDetailActions } from "@/components/IconDetailActions";
+import { loadIcon } from "symbols-react/dynamic";
+import { search } from "symbols-react/search";
+import { IconWorkbench } from "@/components/IconWorkbench";
+import { displayName, resolveSymbol } from "@/lib/symbols";
 
 interface IconComponentProps {
   className?: string;
@@ -121,8 +122,10 @@ function buildReactComponentSnippet(iconName: string, svgElement: React.ReactEle
   const viewBox =
     typeof props.viewBox === "string" && props.viewBox ? props.viewBox : "0 0 24 24";
 
-  const defaultWidth = toNumberLike(props.width) ?? 24;
-  const defaultHeight = toNumberLike(props.height) ?? 24;
+  // Icons size themselves in em by default, so take pixel defaults from the viewBox.
+  const [, , viewBoxWidth, viewBoxHeight] = viewBox.split(/\s+/).map(Number);
+  const defaultWidth = toNumberLike(props.width) ?? (viewBoxWidth || 24);
+  const defaultHeight = toNumberLike(props.height) ?? (viewBoxHeight || 24);
   const stroke = typeof props.stroke === "string" ? props.stroke : "none";
   const strokeWidth = props.strokeWidth ?? 2;
   const strokeLinecap =
@@ -177,71 +180,7 @@ ${childrenJsx || "      "}
 `;
 }
 
-function toIconExportNameFromSlug(value: string) {
-  const parts = value
-    .trim()
-    .split(/[-_ ]+/g)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1));
-
-  if (parts.length === 0) return "";
-  return `Icon${parts.join("")}`;
-}
-
-function resolveIconComponent(
-  iconParam: unknown,
-  icons: Record<string, React.ComponentType<IconComponentProps> | undefined>,
-) {
-  if (typeof iconParam !== "string") return null;
-
-  const trimmed = iconParam.trim();
-  if (!trimmed) return null;
-
-  const candidates = new Set<string>();
-  candidates.add(trimmed);
-
-  // Handle lowercase "icon..." prefix.
-  if (trimmed.toLowerCase().startsWith("icon") && !trimmed.startsWith("Icon")) {
-    const rest = trimmed.slice("icon".length);
-    if (rest) {
-      candidates.add(`Icon${rest.charAt(0).toUpperCase()}${rest.slice(1)}`);
-      const restSlugCandidate = toIconExportNameFromSlug(rest);
-      if (restSlugCandidate) candidates.add(restSlugCandidate);
-    }
-  }
-
-  // Handle URLs that omit the "Icon" prefix or use slugs.
-  if (!trimmed.startsWith("Icon")) {
-    candidates.add(`Icon${trimmed.charAt(0).toUpperCase()}${trimmed.slice(1)}`);
-    const slugCandidate = toIconExportNameFromSlug(trimmed);
-    if (slugCandidate) candidates.add(slugCandidate);
-  }
-
-  for (const candidateName of candidates) {
-    const IconComponent = icons[candidateName];
-    if (IconComponent) return { iconName: candidateName, IconComponent };
-  }
-
-  // Case-insensitive exact match.
-  const lower = trimmed.toLowerCase();
-  const exactKey = Object.keys(icons).find((key) => key.toLowerCase() === lower);
-  if (exactKey) {
-    const IconComponent = icons[exactKey];
-    if (IconComponent) return { iconName: exactKey, IconComponent };
-  }
-
-  // Match against export name without "Icon" prefix.
-  const noPrefixKey = Object.keys(icons).find((key) => {
-    if (!key.startsWith("Icon")) return false;
-    return key.slice("Icon".length).toLowerCase() === lower;
-  });
-  if (noPrefixKey) {
-    const IconComponent = icons[noPrefixKey];
-    if (IconComponent) return { iconName: noPrefixKey, IconComponent };
-  }
-
-  return null;
-}
+type SearchParams = Record<string, string | string[] | undefined>;
 
 interface IconDetailPageProps {
   params:
@@ -251,29 +190,27 @@ interface IconDetailPageProps {
     | Promise<{
         iconName?: string;
       }>;
+  searchParams?: SearchParams | Promise<SearchParams>;
 }
 
-export default async function IconDetailPage({ params }: IconDetailPageProps) {
-  const resolvedParams = await Promise.resolve(params);
-  const iconParam = resolvedParams?.iconName;
-  const iconsRecord = Icons as Record<
-    string,
-    React.ComponentType<IconComponentProps> | undefined
-  >;
-  const resolved = resolveIconComponent(iconParam, iconsRecord);
-  const IconComponent = resolved?.IconComponent;
+function toQueryString(searchParams: SearchParams | undefined) {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(searchParams ?? {})) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (first !== undefined) query.set(name, first);
+  }
+  return query.toString();
+}
 
-  if (!IconComponent) {
-    const searchValue = typeof iconParam === "string" ? iconParam.trim() : "";
-    const suggestions = searchValue
-      ? Object.keys(iconsRecord)
-          .filter(
-            (key) =>
-              key.startsWith("Icon") &&
-              key.toLowerCase().includes(searchValue.toLowerCase()),
-          )
-          .slice(0, 12)
-      : [];
+export default async function IconDetailPage({ params, searchParams }: IconDetailPageProps) {
+  const resolvedParams = await Promise.resolve(params);
+  const initialQuery = toQueryString(await Promise.resolve(searchParams));
+  const iconParam = resolvedParams?.iconName;
+  const symbol = resolveSymbol(iconParam);
+
+  if (!symbol) {
+    const searchValue = typeof iconParam === "string" ? decodeURIComponent(iconParam).trim() : "";
+    const suggestions = searchValue ? search(searchValue, { limit: 12 }) : [];
 
     return (
       <div className="flex flex-col items-center justify-center min-h-dvh bg-zinc-900/50 text-foreground p-8">
@@ -312,13 +249,13 @@ export default async function IconDetailPage({ params }: IconDetailPageProps) {
               Suggestions
             </p>
             <div className="flex flex-wrap gap-2">
-              {suggestions.map((name) => (
+              {suggestions.map((suggestion) => (
                 <Link
-                  key={name}
-                  href={`/icon/${name}`}
+                  key={suggestion.name}
+                  href={`/icon/${suggestion.component}`}
                   className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/80 hover:bg-white/10 hover:text-white transition-colors"
                 >
-                  {name.replace("Icon", "")}
+                  {displayName(suggestion)}
                 </Link>
               ))}
             </div>
@@ -328,8 +265,9 @@ export default async function IconDetailPage({ params }: IconDetailPageProps) {
     );
   }
 
-  const iconName =
-    resolved?.iconName ?? (typeof iconParam === "string" ? iconParam : "");
+  const iconName = symbol.component;
+  // Only this icon's artwork is loaded, on the server.
+  const IconComponent = (await loadIcon(symbol.name)) as React.ComponentType<IconComponentProps>;
   const svgElement = renderIconToSvgElement(IconComponent);
   const componentCode = svgElement
     ? buildReactComponentSnippet(iconName, svgElement)
@@ -338,14 +276,13 @@ export default async function IconDetailPage({ params }: IconDetailPageProps) {
   return (
     <div className="">
       <div className="h-full flex items-center justify-center">
-        <IconDetailActions iconName={iconName} componentCode={componentCode}>
-          <IconDisplay
-            iconName={iconName}
-            IconComponent={IconComponent}
-            size={250}
-            fillColor="#FFFFFF"
-          />
-        </IconDetailActions>
+        {/* Keyed, so arriving at another composition of the same icon starts from that one. */}
+        <IconWorkbench
+          key={`${symbol.name}?${initialQuery}`}
+          symbol={symbol}
+          componentCode={componentCode}
+          initialQuery={initialQuery}
+        />
       </div>
     </div>
   );

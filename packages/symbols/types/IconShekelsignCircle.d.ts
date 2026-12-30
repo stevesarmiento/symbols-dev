@@ -1,1 +1,0 @@
-export const IconShekelsignCircle: any;

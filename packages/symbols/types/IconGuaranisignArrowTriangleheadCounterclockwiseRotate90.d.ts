@@ -1,1 +1,0 @@
-export const IconGuaranisignArrowTriangleheadCounterclockwiseRotate90: any;

@@ -1,1 +1,0 @@
-export const IconIphoneGen1RadiowavesLeftAndRightCircle: any;

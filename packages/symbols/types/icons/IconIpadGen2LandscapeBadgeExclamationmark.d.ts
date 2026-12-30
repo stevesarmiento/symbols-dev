@@ -1,1 +1,0 @@
-export const IconIpadGen2LandscapeBadgeExclamationmark: any;

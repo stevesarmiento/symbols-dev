@@ -1,1 +1,0 @@
-export const IconRublesignArrowCirclepath: any;

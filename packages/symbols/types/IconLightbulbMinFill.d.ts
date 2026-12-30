@@ -1,1 +1,0 @@
-export const IconLightbulbMinFill: any;

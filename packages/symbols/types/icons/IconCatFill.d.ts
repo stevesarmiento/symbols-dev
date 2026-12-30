@@ -1,1 +1,0 @@
-export const IconCatFill: any;

@@ -1,1 +1,0 @@
-export const IconGearshapeArrowTrianglehead2ClockwiseRotate90: any;

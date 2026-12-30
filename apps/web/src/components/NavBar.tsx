@@ -17,5 +17,7 @@ export default function NavBar() {
   const pathname = usePathname();
   const isDashboardChrome = isDashboardChromePathname(pathname);
 
-  return isDashboardChrome ? <DashboardNavBar /> : <HomeNavBar />;
+  if (isDashboardChrome) return <DashboardNavBar />;
+  // The docs are a centred column, and their nav lines up with it.
+  return <HomeNavBar inset={pathname === "/docs" || pathname.startsWith("/docs/")} />;
 }

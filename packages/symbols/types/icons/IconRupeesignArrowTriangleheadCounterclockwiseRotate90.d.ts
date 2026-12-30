@@ -1,1 +1,0 @@
-export const IconRupeesignArrowTriangleheadCounterclockwiseRotate90: any;

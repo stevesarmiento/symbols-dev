@@ -1,1 +1,0 @@
-export const IconSquareshapeControlhandlesOnSquareshapeControlhandles: any;

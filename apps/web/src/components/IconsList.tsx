@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { memo, useCallback, useState } from 'react';
 import { IconPaperclip, IconExclamationmarkTriangleFill, IconCheckmarkCircleFill, IconCheckmark } from 'symbols-react';
 import { motion } from "motion/react";
 import {
@@ -8,6 +8,8 @@ import {
 } from "@/components/ui/tooltip"
 import { toast } from "sonner"
 import { useRouter } from 'next/navigation';
+import { SymbolIcon } from "@/components/SymbolIcon";
+import { displayName, type SymbolMetadata } from "@/lib/symbols";
 
 export interface IconProps {
     className?: string;
@@ -17,37 +19,83 @@ export interface IconProps {
 }
 
 interface IconsListProps {
-    filteredIcons: [string, React.ComponentType<IconProps>][];
+    filteredIcons: readonly SymbolMetadata[];
     loadMoreRef: (node?: Element | null) => void;
 }
 
-const IconsList: React.FC<IconsListProps> = ({ filteredIcons, loadMoreRef }) => {
-    const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
-    const router = useRouter();
+const CELL_BACKGROUND = {
+    backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1.5px)',
+    backgroundSize: '32px 32px',
+};
 
-    const handleCopy = (name: string, index: number) => {
+interface IconCellProps {
+    symbol: SymbolMetadata;
+    onOpen: (component: string) => void;
+}
+
+// Memoised, and it owns its "copied" state, so typing in search, loading the next page or
+// copying a name redraws only the cells that changed.
+const IconCell = memo(function IconCell({ symbol, onOpen }: IconCellProps) {
+    const [copied, setCopied] = useState(false);
+    const name = symbol.component;
+    const label = displayName(symbol);
+
+    const handleCopy = (event: React.MouseEvent) => {
+        event.stopPropagation();
         navigator.clipboard.writeText(name);
-        setCopiedIndex(index);
-        setTimeout(() => setCopiedIndex(null), 1000);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1000);
         toast(
             <div className="inline-flex items-center gap-2">
                 <IconCheckmarkCircleFill className="fill-green-500 w-[16px] h-[16px]" />
-                <p><span className="opacity-50">You copied</span> {name.replace('Icon', '')} <span className="opacity-50">to clipboard</span></p>
+                <p><span className="opacity-50">You copied</span> {label} <span className="opacity-50">to clipboard</span></p>
             </div>
         );
     };
 
-    const handleIconClick = (iconName: string) => {
-        router.push(`/icon/${iconName}`);
-    };
+    return (
+        <div className="flex flex-col justify-center border-r border-b border-white/5 p-0">
+            <button
+                type="button"
+                aria-label={`View ${label} icon`}
+                className="group cursor-pointer h-[130px] w-full flex justify-center items-center hover:bg-white/5 transition-all duration-150 ease-in-out"
+                onClick={() => onOpen(name)}
+                style={CELL_BACKGROUND}
+            >
+                <SymbolIcon name={symbol.name} className="group-hover:scale-125 transition-all duration-150 ease-in-out fill-white" width={35} height={35} />
+            </button>
+            <div className="inline-flex justify-between items-center border-t border-white/5 p-2">
+                <span className="text-xs text-white/50 font-mono fade-out" title={symbol.name}>{label}</span>
+                <Tooltip delayDuration={0}>
+                    <TooltipTrigger asChild>
+                        <button
+                            type="button"
+                            aria-label="Copy icon name"
+                            className="group flex items-center justify-center w-[26px] h-[26px] bg-white/10 rounded-lg p-[5px] transition-all duration-150 ease-in-out hover:bg-white/20 hover:scale-95 focus:outline-none"
+                            onClick={handleCopy}
+                        >
+                            {copied ? (
+                                <IconCheckmark className="fill-white scale-in w-[12px] h-[12px]" />
+                            ) : (
+                                <IconPaperclip className="fill-white/50 group-hover:-rotate-[10deg] scale-in" width={16} height={16} />
+                            )}
+                        </button>
+                    </TooltipTrigger>
+                    <TooltipContent className="bg-gray-800">
+                        <p className="text-white text-xs">Copy to clipboard</p>
+                    </TooltipContent>
+                </Tooltip>
+            </div>
+        </div>
+    );
+});
 
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: { delay: 0.3, duration: 0.3 }
-        }
-    };
+const IconsList: React.FC<IconsListProps> = ({ filteredIcons, loadMoreRef }) => {
+    const router = useRouter();
+
+    const handleOpen = useCallback((component: string) => {
+        router.push(`/icon/${component}`);
+    }, [router]);
 
     if (!filteredIcons.length) {
         return (
@@ -68,56 +116,14 @@ const IconsList: React.FC<IconsListProps> = ({ filteredIcons, loadMoreRef }) => 
     }
 
     return (
-        <motion.div 
+        <motion.div
             className="grid grid-cols-3 sm:grid-cols-10"
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
         >
-            {filteredIcons.map(([name, Icon], index) => (
-                <div
-                    key={name}
-                    className="flex flex-col justify-center border-r border-b border-white/5 p-0"
-                >
-                    <button
-                        type="button"
-                        aria-label={`View ${name.replace('Icon', '')} icon`}
-                        className="group cursor-pointer h-[130px] w-full flex justify-center items-center hover:bg-white/5 transition-all duration-150 ease-in-out"
-                        onClick={() => handleIconClick(name)}
-                        style={{
-                            backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1.5px)',
-                            backgroundSize: '32px 32px',
-                          }}
-                    >
-                        <Icon className="group-hover:scale-125 transition-all duration-150 ease-in-out fill-white" width={35} height={35} />
-                    </button>
-                    <div className="inline-flex justify-between items-center border-t border-white/5 p-2">
-                        <span className="text-xs text-white/50 font-mono fade-out">{name.replace('Icon', '')}</span>
-                            <Tooltip delayDuration={0}>
-                                <TooltipTrigger asChild>
-                                    <button
-                                        type="button"
-                                        aria-label="Copy icon name"
-                                        className="group flex items-center justify-center w-[26px] h-[26px] bg-white/10 rounded-lg p-[5px] transition-all duration-150 ease-in-out hover:bg-white/20 hover:scale-95 focus:outline-none"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleCopy(name, index);
-                                        }}
-                                    >
-                                        {copiedIndex === index ? (
-                                            <IconCheckmark className="fill-white scale-in w-[12px] h-[12px]" />
-                                        ) : (
-                                            <IconPaperclip className="fill-white/50 group-hover:-rotate-[10deg] scale-in" width={16} height={16} />
-                                        )}
-                                    </button>
-                                </TooltipTrigger>
-                                <TooltipContent className="bg-gray-800">
-                                    <p className="text-white text-xs">Copy to clipboard</p>
-                                </TooltipContent>
-                            </Tooltip>
-                    </div>
-                </div>
+            {filteredIcons.map((symbol) => (
+                <IconCell key={symbol.name} symbol={symbol} onOpen={handleOpen} />
             ))}
             <div ref={loadMoreRef} className="col-span-full h-20" />
         </motion.div>

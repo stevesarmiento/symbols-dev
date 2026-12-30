@@ -1,6 +1,5 @@
 {
   "name": "symbols-react",
-  "sideEffects": false,
   "version": "1.4.0",
   "description": "S̶F̶ symbols for the web",
   "keywords": [
@@ -15,35 +14,79 @@
     "svg",
     "apple"
   ],
-  "license": "ISC",
+  "license": "MIT",
   "homepage": "https://symbols.dev",
   "bugs": {
-    "url": "https://github.com/stevesarmiento/symbols/issues"
+    "url": "https://github.com/stevesarmiento/symbols-dev/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/stevesarmiento/symbols.git"
+    "url": "git+https://github.com/stevesarmiento/symbols-dev.git",
+    "directory": "packages/symbols"
   },
-  "main": "src/index.js",
-  "types": "types/index.d.ts",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./icons/*": {
+      "types": "./dist/icons/*.d.ts",
+      "default": "./dist/icons/*.js"
+    },
+    "./localized/*": {
+      "types": "./dist/localized/*.d.ts",
+      "default": "./dist/localized/*.js"
+    },
+    "./localize": {
+      "types": "./dist/localize.d.ts",
+      "default": "./dist/localize.js"
+    },
+    "./create-icon": {
+      "types": "./dist/create-icon.d.ts",
+      "default": "./dist/create-icon.js"
+    },
+    "./dynamic": {
+      "types": "./dist/dynamic.d.ts",
+      "default": "./dist/dynamic.js"
+    },
+    "./search": {
+      "types": "./dist/search.d.ts",
+      "default": "./dist/search.js"
+    },
+    "./metadata": {
+      "types": "./dist/metadata.d.ts",
+      "default": "./dist/metadata.js"
+    },
+    "./llms.txt": "./dist/llms.txt",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "symbols-react": "./dist/cli.js"
+  },
   "files": [
-    "src/icons/",
-    "src/index.js",
-    "types/"
+    "dist"
   ],
-  "devDependencies": {
-    "typescript": "^5.4.5"
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs",
+    "test": "node scripts/verify.mjs",
+    "visual-diff": "node scripts/visual-diff.mjs",
+    "lint": "bun -e \"process.exit(0)\"",
+    "start": "bun -e \"process.exit(0)\""
   },
   "peerDependencies": {
-    "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0"
+    "react": "^18.0.0 || ^19.0.0"
   },
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "bun -e \"process.exit(0)\"",
-    "build": "bun run build:types",
-    "build:types": "node scripts/generate-types-index.js",
-    "lint": "bun -e \"process.exit(0)\"",
-    "start": "bun -e \"process.exit(0)\"",
-    "convert-icons": "node scripts/svg-to-jsx.js"
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "sharp": "^0.34.0",
+    "typescript": "^5.4.5"
   }
 }

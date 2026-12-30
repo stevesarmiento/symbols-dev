@@ -1,0 +1,9 @@
+{
+  "mode": "pre",
+  "tag": "beta",
+  "initialVersions": {
+    "web": "0.1.2",
+    "symbols-react": "1.4.0"
+  },
+  "changesets": []
+}

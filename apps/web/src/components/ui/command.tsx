@@ -38,20 +38,30 @@ const CommandDialog = ({ children, ...props }: DialogProps) => {
   )
 }
 
+interface CommandInputProps
+  extends React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input> {
+  /** Compact control rendered between the search icon and the input (e.g. an applied filter). */
+  startAdornment?: React.ReactNode
+  /** Compact control rendered at the end of the command input. */
+  endAdornment?: React.ReactNode
+}
+
 const CommandInput = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Input>,
-  React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
->(({ className, ...props }, ref) => (
-  <div className="flex items-center px-4 space-x-4 corner-squircle rounded-[40px] border border-zinc-800 focus-within:border-zinc-700 bg-zinc-950 shadow-sm w-full max-w-2xl backdrop-blur-sm focus-within:bg-zinc-900 focus-within:ring-4 focus-within:ring-zinc-400/10 transition-all duration-300" cmdk-input-wrapper="">
-    <IconMagnifyingglass className="h-4 w-4 shrink-0 fill-zinc-400" />
+  CommandInputProps
+>(({ className, startAdornment, endAdornment, ...props }, ref) => (
+  <div className="flex items-center border-b border-zinc-800 px-4 py-1" cmdk-input-wrapper="">
+    <IconMagnifyingglass className="mr-2 h-4 w-4 shrink-0 fill-zinc-500" />
+    {startAdornment && <div className="mr-2 shrink-0">{startAdornment}</div>}
     <CommandPrimitive.Input
       ref={ref}
       className={cn(
-        "flex h-12 w-full rounded-md bg-transparent py-3 text-lg outline-none text-white placeholder:text-muted-foreground/50 focus-within:placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 transition-colors ease-in-out duration-300",
+        "flex h-11 min-w-0 flex-1 rounded-md bg-transparent py-3 text-sm text-white outline-none placeholder:text-zinc-500 disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}
     />
+    {endAdornment && <div className="ml-2 shrink-0">{endAdornment}</div>}
   </div>
 ))
 

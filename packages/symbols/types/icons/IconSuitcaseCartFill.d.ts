@@ -1,1 +1,0 @@
-export const IconSuitcaseCartFill: any;

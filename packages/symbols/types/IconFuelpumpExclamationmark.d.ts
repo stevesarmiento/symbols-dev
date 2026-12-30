@@ -1,1 +1,0 @@
-export const IconFuelpumpExclamationmark: any;

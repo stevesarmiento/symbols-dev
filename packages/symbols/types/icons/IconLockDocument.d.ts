@@ -1,1 +1,0 @@
-export const IconLockDocument: any;

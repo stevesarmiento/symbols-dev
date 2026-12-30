@@ -1,1 +1,0 @@
-export const IconFigureSeatedSeatbeltLeftDriveSeats22Fill: any;

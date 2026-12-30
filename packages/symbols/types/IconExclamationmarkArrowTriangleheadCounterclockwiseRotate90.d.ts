@@ -1,1 +1,0 @@
-export const IconExclamationmarkArrowTriangleheadCounterclockwiseRotate90: any;

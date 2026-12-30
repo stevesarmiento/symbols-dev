@@ -1,1 +1,0 @@
-export const IconR3ButtonAngledbottomHorizontalRightFill: any;

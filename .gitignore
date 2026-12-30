@@ -47,3 +47,6 @@ next-env.d.ts
 .cursor
 .claude
 .agents
+# symbols-react
+packages/symbols/dist
+packages/symbols/.baseline

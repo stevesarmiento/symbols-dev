@@ -1,1 +1,0 @@
-export const IconSliderHorizontal2SquareBadgeArrowDown: any;

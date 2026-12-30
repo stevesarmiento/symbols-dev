@@ -1,1 +1,0 @@
-export const IconGaugeOpenWithLinesNeedle67percentAndArrowtriangleAndCar: any;

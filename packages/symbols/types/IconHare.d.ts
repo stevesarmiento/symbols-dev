@@ -1,1 +1,0 @@
-export const IconHare: any;

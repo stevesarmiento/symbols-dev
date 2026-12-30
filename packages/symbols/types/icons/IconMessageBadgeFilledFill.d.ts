@@ -1,1 +1,0 @@
-export const IconMessageBadgeFilledFill: any;
